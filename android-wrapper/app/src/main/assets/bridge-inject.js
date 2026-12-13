@@ -28,43 +28,63 @@
     });
   }
   function mediaElements() {
-    return [...document.querySelectorAll("audio,video")].filter(el => el.src || el.currentSrc);
+    return [...document.querySelectorAll("audio,video")].filter(el =>
+      el.src || el.currentSrc || el.srcObject || el.querySelector("source")
+    );
   }
-  function requestMediaPlay() {
-    const media = mediaElements();
-    if (media.some(el => !el.paused)) return "playing";
-    const active = media.find(el => el.paused);
-    if (!active) return "not-ready";
-    try {
-      const result = active.play();
-      if (result && typeof result.then === "function") {
-        result.then(() => say("A lejátszás elindult."))
-          .catch(() => say("A Bopster hangja még nem indítható; ellenőrzöm a lejátszásvezérlőt."));
-      }
-      return "requested";
-    } catch (_) { return "failed"; }
-  }
+  let playbackAttempt = 0;
   window.__hbPlayCurrentSong = () => {
-    const initial = mediaElements();
-    if (initial.some(el => !el.paused)) {
-      say("A dal már lejátszás alatt van.");
+    const attempt = ++playbackAttempt;
+    let confirmed = false;
+    let checks = 0;
+    const requested = new WeakSet();
+    const finish = () => {
+      if (confirmed || attempt !== playbackAttempt) return;
+      confirmed = true;
+      clearInterval(poll);
+      document.removeEventListener("playing", onPlaying, true);
+      say("A zene elindult · indul a 25 másodperc!");
+      window.AndroidBingoBridge?.onPlaybackStarted?.();
+    };
+    const onPlaying = event => {
+      const el = event.target;
+      if (el && (el.tagName === "AUDIO" || el.tagName === "VIDEO") &&
+          !el.paused && el.readyState >= 2) finish();
+    };
+    document.addEventListener("playing", onPlaying, true);
+    const alreadyPlaying = mediaElements().find(el => !el.paused && el.readyState >= 2);
+    if (alreadyPlaying) {
+      finish();
       return true;
     }
-    const el = findAction([/\bplay song\b/i,/^play$/i,/start playback/i,/start playing/i]);
-    if (el) clickTarget(el);
-    say("Lejátszás indítása…");
-    // Bopster may create or attach the media element asynchronously after Next.
-    // Poll briefly and call play() directly; never require a second tap from the user.
-    [150, 350, 650, 1000, 1500].forEach((delay, index) => {
-      setTimeout(() => {
-        const state = requestMediaPlay();
-        if (state === "playing" || state === "requested") {
-          if (index === 0 || state === "playing") say("Lejátszási kérés elküldve.");
+    const playButton = findAction([/\bplay song\b/i,/^play$/i,/start playback/i,/start playing/i]);
+    if (playButton) clickTarget(playButton);
+    say("Zene indítása… az időmérő csak a tényleges lejátszáskor indul.");
+    const poll = setInterval(() => {
+      if (confirmed || attempt !== playbackAttempt) { clearInterval(poll); return; }
+      checks++;
+      const media = mediaElements();
+      for (const el of media) {
+        if (!el.paused && el.readyState >= 2 && (el.currentTime > 0 || el.readyState >= 3)) {
+          finish();
           return;
         }
-        if (index === 4) say("A Bopster nem indította el a hangot. Próbáld újra, vagy ellenőrizd a Bopster saját lejátszóját.");
-      }, delay);
-    });
+        if (el.paused && !requested.has(el)) {
+          requested.add(el);
+          try {
+            const promise = el.play();
+            if (promise && typeof promise.catch === "function") {
+              promise.catch(() => say("A Bopster lejátszását a böngésző nem engedte elindítani; próbáld újra."));
+            }
+          } catch (_) {}
+        }
+      }
+      if (checks >= 40) {
+        clearInterval(poll);
+        document.removeEventListener("playing", onPlaying, true);
+        if (!confirmed) say("A zene nem indult el, ezért az időmérőt sem indítottam el. Próbáld újra a gombbal.");
+      }
+    }, 250);
     return true;
   };
   window.__hbNextSong = () => {
