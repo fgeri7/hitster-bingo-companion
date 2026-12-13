@@ -29,6 +29,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Validate embedded bridge scripts
+        run: |
+          node --check android-wrapper/app/src/main/assets/bridge-inject.js
+          node --check android-wrapper/app/src/main/assets/companion/bopster-integration.js
+          python3 -m py_compile android-wrapper/patch-pwa.py
       - name: Build debug APK
         run: gradle -p android-wrapper :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
