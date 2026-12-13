@@ -28,6 +28,13 @@ jobs:
           mkdir -p site
           cat _source/chunk-*.b64 | base64 --decode | tar -xz -C site
           cp manifest.webmanifest sw.js icon.svg .nojekyll site/
+      - name: Validate deployed files
+        run: |
+          test -s site/index.html
+          test -s site/app.js
+          node --check site/app.js
+          node --check site/sw.js
+          node -e "JSON.parse(require('fs').readFileSync('site/manifest.webmanifest','utf8'))"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
