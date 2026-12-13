@@ -20,6 +20,7 @@ jobs:
           cat _source/chunk-*.b64 | base64 --decode | tar -xz -C pwa-source
           cp bopster-integration.js bopster-integration.css pwa-source/
           python3 android-wrapper/patch-pwa.py pwa-source
+          python3 android-wrapper/patch-game.py pwa-source
           cp -a pwa-source/. android-wrapper/app/src/main/assets/companion/
       - uses: actions/upload-artifact@v4
         with:
@@ -33,7 +34,8 @@ jobs:
         run: |
           node --check android-wrapper/app/src/main/assets/bridge-inject.js
           node --check android-wrapper/app/src/main/assets/companion/bopster-integration.js
-          python3 -m py_compile android-wrapper/patch-pwa.py
+          python3 -m py_compile android-wrapper/patch-pwa.py android-wrapper/patch-game.py
+          node --check android-wrapper/app/src/main/assets/companion/app.js
       - name: Build debug APK
         run: gradle -p android-wrapper :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
