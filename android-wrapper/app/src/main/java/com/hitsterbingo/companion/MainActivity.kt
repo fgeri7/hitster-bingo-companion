@@ -47,6 +47,13 @@ class MainActivity : Activity() {
                 }
             }
         }
+        @JavascriptInterface fun onPlaybackStarted() {
+            runOnUiThread {
+                if (bingoReady) {
+                    bingo.evaluateJavascript("window.__hbStartTimerAfterPlayback && window.__hbStartTimerAfterPlayback()", null)
+                }
+            }
+        }
         @JavascriptInterface fun onTrackFound(json: String) {
             runOnUiThread {
                 pendingSongJson = json
@@ -118,7 +125,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        controls.addView(actionButton("▶ Lejátszás") { bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) }, weightParams())
+        controls.addView(actionButton("▶ Dal + időmérő") { bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) }, weightParams())
         controls.addView(actionButton("Kör lezárása + felfedés") { bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null) }, weightParams())
         controls.addView(actionButton("Következő") { bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) }, weightParams())
         toolbar.addView(controls)
