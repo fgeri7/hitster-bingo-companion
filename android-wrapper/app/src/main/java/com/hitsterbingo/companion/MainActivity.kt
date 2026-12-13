@@ -71,9 +71,8 @@ class MainActivity : Activity() {
         bopster = createWebView(false)
         bopster.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
         bingo.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
-        root.addView(bingo, FrameLayout.LayoutParams(-1, -1))
         root.addView(bopster, FrameLayout.LayoutParams(-1, -1))
-        bopster.visibility = View.GONE
+        root.addView(bingo, FrameLayout.LayoutParams(-1, -1).apply { bottomMargin = dp(108) })
 
         toolbar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -150,8 +149,10 @@ class MainActivity : Activity() {
 
     private fun showBingo() {
         bopsterMode = false
-        bopster.visibility = View.GONE
+        bopster.visibility = View.VISIBLE
         bingo.visibility = View.VISIBLE
+        bingo.bringToFront()
+        toolbar.bringToFront()
         toolbar.visibility = View.VISIBLE
         toolbar.getChildAt(1).visibility = View.VISIBLE
         modeButton.text = "Zene"
