@@ -1,6 +1,8 @@
 package com.hitsterbingo.companion
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -16,6 +18,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.ValueCallback
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -35,6 +38,7 @@ class MainActivity : Activity() {
     private var bingoReady = false
     private var currentPlaylistJson = "[]"
     private var pendingSongJson = ""
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
     inner class NativeBridge {
         @JavascriptInterface fun onPlaylistUpdate(json: String) {
@@ -150,6 +154,21 @@ class MainActivity : Activity() {
         android.webkit.CookieManager.getInstance().setAcceptCookie(true)
         android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
         webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                filePathCallback?.onReceiveValue(null)
+                filePathCallback = callback
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = params.acceptTypes.firstOrNull { it.isNotBlank() } ?: "*/*"
+                }
+                return try {
+                    startActivityForResult(Intent.createChooser(intent, "Fájl kiválasztása"), 72)
+                    true
+                } catch (_: Exception) {
+                    filePathCallback = null
+                    false
+                }
+            }
             override fun onPermissionRequest(request: PermissionRequest) {
                 val camera = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
                 if (camera && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
@@ -193,6 +212,17 @@ class MainActivity : Activity() {
         (panel.getChildAt(0) as? LinearLayout)?.let { (it.getChildAt(2) as? Button)?.text = "Bingo" }
     }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    @Deprecated("Deprecated in Android")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == 72) {
+            val result = if (resultCode == RESULT_OK && data?.data != null) arrayOf(data.data!!) else null
+            filePathCallback?.onReceiveValue(result)
+            filePathCallback = null
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
+    }
 
     override fun onBackPressed() {
         if (::bopster.isInitialized && bopster.canGoBack()) bopster.goBack() else super.onBackPressed()
