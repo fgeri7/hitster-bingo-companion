@@ -30,6 +30,8 @@ jobs:
           cp manifest.webmanifest sw.js icon.svg .nojekyll site/
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
