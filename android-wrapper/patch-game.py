@@ -90,6 +90,27 @@ for marker in required:
     if marker not in app:
         raise SystemExit("Patch validation failed: " + marker)
 
+
+# In the Android companion, the native Play control starts the song first.
+# The timer is started only by the native bridge after Bopster confirms playback.
+native_playback_hook = '''
+if(new URLSearchParams(location.search).get("native")==="1"){
+ document.documentElement.classList.add("native-mode");
+ window.__hbStartTimerAfterPlayback=()=>{
+  if(mpRole==="client"||phase!=="ready"||!currentCat)return false;
+  startTimer();
+  return phase==="answer";
+ };
+}
+'''
+if 'window.__hbStartTimerAfterPlayback=()=>{' not in app:
+    app += "\\n" + native_playback_hook
+
+if ".native-mode #startTimerBtn" not in html:
+    if "</style>" not in html:
+        raise SystemExit("Cannot locate style closing tag for native timer button.")
+    html = html.replace("</style>", ".native-mode #startTimerBtn{display:none!important}\\n</style>", 1)
+
 app_path.write_text(app, encoding="utf-8")
 html_path.write_text(html, encoding="utf-8")
 print("Patched: category-specific answer controls and host-controlled answer lock.")
