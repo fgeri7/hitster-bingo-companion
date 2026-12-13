@@ -17,13 +17,31 @@
       .find(el => patterns.some(p => buttonText(el).includes(p)));
   }
   window.__hbPlayCurrentSong = () => {
-    const el = findButton(["play song", "play"]);
-    if (!el) { say("A Bopsterben előbb válassz egy lejátszási listát vagy dalt."); return false; }
+    // Prefer the actual media element. Never click generic "play" labels:
+    // Bopster also has stream/cast controls whose labels can contain that word.
+    const media = [...document.querySelectorAll("audio,video")].filter(el => el.src || el.currentSrc);
+    if (media.length) {
+      const active = media.find(el => el.paused) || media[0];
+      try {
+        const result = active.play();
+        if (result && typeof result.catch === "function") result.catch(() => say("A Bopster lejátszását a saját lejátszófelületén indítsd el."));
+        say("Lejátszás indítási kérés elküldve a Bopster médialejátszójának.");
+        return true;
+      } catch (_) {}
+    }
+    const el = [...document.querySelectorAll("button,[role=button]")].filter(visible).find(node => {
+      const label = buttonText(node).replace(/\\s+/g, " ").trim();
+      return /^(play|play song|start playback|start playing)(\\s|$)/i.test(label);
+    });
+    if (!el) { say("A Bopster saját lejátszás gombja nem érhető el innen. Nyisd meg a Zenét, és indítsd el ott."); return false; }
     el.click(); say("Bopster: lejátszás indítva."); return true;
   };
   window.__hbNextSong = () => {
-    const el = findButton(["next song", "next", "skip forward", "következő"]);
-    if (!el) { say("Nem találom a Bopster következő dal vezérlőjét."); return false; }
+    const el = [...document.querySelectorAll("button,[role=button]")].filter(visible).find(node => {
+      const label = buttonText(node).replace(/\\s+/g, " ").trim();
+      return /^(next song|next track|skip forward|következő)(\\s|$)/i.test(label);
+    });
+    if (!el) { say("A Bopster következő dal vezérlője nem érhető el."); return false; }
     el.click(); say("Bopster: következő dal betöltése."); return true;
   };
 
