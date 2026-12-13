@@ -50,7 +50,7 @@
       say("A dal már lejátszás alatt van.");
       return true;
     }
-    const el = findAction([/\\bplay song\\b/i,/^play$/i,/start playback/i,/start playing/i]);
+    const el = findAction([/\bplay song\b/i,/^play$/i,/start playback/i,/start playing/i]);
     if (el) clickTarget(el);
     say("Lejátszás indítása…");
     // Bopster may create or attach the media element asynchronously after Next.
