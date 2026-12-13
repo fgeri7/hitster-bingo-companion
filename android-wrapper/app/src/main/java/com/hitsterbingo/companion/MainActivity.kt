@@ -33,6 +33,7 @@ class MainActivity : Activity() {
     private var bopsterMode = false
     private var bopsterReady = false
     private var bingoReady = false
+    private var roundTimerStarted = false
     private var pendingSongJson = ""
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var assetLoader: WebViewAssetLoader
@@ -49,16 +50,10 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun onPlaybackStarted() {
             runOnUiThread {
-                if (bingoReady) {
-                    // Bring the Bingo screen forward as soon as the song really starts.
-                    showBingo()
-                    bingo.evaluateJavascript("window.__hbStartTimerAfterPlayback && window.__hbStartTimerAfterPlayback()") { result ->
-                        if (result != "true") {
-                            setStatus("A zene elindult, de a játék még nincs elindítva. Indítsd el a játékot, majd próbáld újra.")
-                        } else {
-                            setStatus("A zene elindult · válaszlap és 25 mp-es időmérő aktív")
-                        }
-                    }
+                if (roundTimerStarted) {
+                    setStatus("A zene elindult · az időmérő fut")
+                } else {
+                    setStatus("A zene elindult, de az időmérő nem volt aktív.")
                 }
             }
         }
@@ -133,7 +128,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        controls.addView(actionButton("▶ Dal + időmérő") { bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) }, weightParams())
+        controls.addView(actionButton("▶ Dal + időmérő") { startRoundAndPlay() }, weightParams())
         controls.addView(actionButton("Kör lezárása + felfedés") { bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null) }, weightParams())
         controls.addView(actionButton("Következő") { bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) }, weightParams())
         toolbar.addView(controls)
@@ -150,6 +145,28 @@ class MainActivity : Activity() {
         bingo.loadUrl("https://fgeri7.github.io/hitster-bingo-companion/?embed=1&native=1")
         bopster.loadUrl("https://bopster.app/en/live")
 
+    }
+
+    private fun startRoundAndPlay() {
+        if (!bingoReady) {
+            setStatus("A Bingo még töltődik. Várj pár másodpercet, majd próbáld újra.")
+            return
+        }
+        // Start the round in the game WebView first. Only after it confirms
+        // that the answer sheet and timer are active do we trigger Bopster.
+        bingo.evaluateJavascript(
+            "(function(){return !!(window.__hbStartTimerAfterPlayback && window.__hbStartTimerAfterPlayback());})()"
+        ) { result ->
+            if (result == "true") {
+                roundTimerStarted = true
+                showBingo()
+                setStatus("Időmérő elindult · zene indítása…")
+                bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null)
+            } else {
+                roundTimerStarted = false
+                setStatus("Nem indult el a kör. Előbb válassz játékot és sorsolj kategóriát.")
+            }
+        }
     }
 
     private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
