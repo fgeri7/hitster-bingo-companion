@@ -53,3 +53,4 @@ Magyar nyelvű, mobilra optimalizált, offline-képes PWA társalkalmazás a Hit
 ## Fejlesztői ellenőrzés
 - `node --check app.js`
 - `node test-rules.js`
+
