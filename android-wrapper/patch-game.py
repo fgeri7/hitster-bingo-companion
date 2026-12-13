@@ -104,12 +104,12 @@ if(new URLSearchParams(location.search).get("native")==="1"){
 }
 '''
 if 'window.__hbStartTimerAfterPlayback=()=>{' not in app:
-    app += "\\n" + native_playback_hook
+    app += "\n" + native_playback_hook
 
 if ".native-mode #startTimerBtn" not in html:
     if "</style>" not in html:
         raise SystemExit("Cannot locate style closing tag for native timer button.")
-    html = html.replace("</style>", ".native-mode #startTimerBtn{display:none!important}\\n</style>", 1)
+    html = html.replace("</style>", ".native-mode #startTimerBtn{display:none!important}\n</style>", 1)
 
 app_path.write_text(app, encoding="utf-8")
 html_path.write_text(html, encoding="utf-8")
