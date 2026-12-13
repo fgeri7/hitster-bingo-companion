@@ -27,39 +27,45 @@
       return patterns.some(p => p.test(label));
     });
   }
-  function playMediaIfPaused() {
-    const media = [...document.querySelectorAll("audio,video")].filter(el => el.src || el.currentSrc);
-    if (media.some(el => !el.paused)) return true;
+  function mediaElements() {
+    return [...document.querySelectorAll("audio,video")].filter(el => el.src || el.currentSrc);
+  }
+  function requestMediaPlay() {
+    const media = mediaElements();
+    if (media.some(el => !el.paused)) return "playing";
     const active = media.find(el => el.paused);
-    if (!active) return false;
+    if (!active) return "not-ready";
     try {
       const result = active.play();
-      if (result && typeof result.catch === "function") result.catch(() => say("A Bopster lejátszását a saját felületén kell elindítani."));
-      return true;
-    } catch (_) { return false; }
+      if (result && typeof result.then === "function") {
+        result.then(() => say("A lejátszás elindult."))
+          .catch(() => say("A Bopster hangja még nem indítható; ellenőrzöm a lejátszásvezérlőt."));
+      }
+      return "requested";
+    } catch (_) { return "failed"; }
   }
   window.__hbPlayCurrentSong = () => {
-    const media = [...document.querySelectorAll("audio,video")].filter(el => el.src || el.currentSrc);
-    if (media.some(el => !el.paused)) {
+    const initial = mediaElements();
+    if (initial.some(el => !el.paused)) {
       say("A dal már lejátszás alatt van.");
       return true;
     }
-    const el = findAction([/\bplay song\b/i,/^play$/i,/start playback/i,/start playing/i]);
-    if (el) {
-      clickTarget(el);
-      say("Lejátszás indítása…");
-      // Some Bopster cards attach the audio source after the button action.
+    const el = findAction([/\\bplay song\\b/i,/^play$/i,/start playback/i,/start playing/i]);
+    if (el) clickTarget(el);
+    say("Lejátszás indítása…");
+    // Bopster may create or attach the media element asynchronously after Next.
+    // Poll briefly and call play() directly; never require a second tap from the user.
+    [150, 350, 650, 1000, 1500].forEach((delay, index) => {
       setTimeout(() => {
-        if (playMediaIfPaused()) say("Lejátszási kérés elküldve.");
-      }, 450);
-      return true;
-    }
-    if (playMediaIfPaused()) {
-      say("Lejátszási kérés elküldve.");
-      return true;
-    }
-    say("Nem találom a Bopster Play Song gombját. Ellenőrizd, hogy már betöltöttél-e egy dalt.");
-    return false;
+        const state = requestMediaPlay();
+        if (state === "playing" || state === "requested") {
+          if (index === 0 || state === "playing") say("Lejátszási kérés elküldve.");
+          return;
+        }
+        if (index === 4) say("A Bopster nem indította el a hangot. Próbáld újra, vagy ellenőrizd a Bopster saját lejátszóját.");
+      }, delay);
+    });
+    return true;
   };
   window.__hbNextSong = () => {
     const el = findAction([/\bnext song\b/i,/\bnext track\b/i,/^next$/i,/^next card$/i,/^következő(?: dal)?$/i]);
