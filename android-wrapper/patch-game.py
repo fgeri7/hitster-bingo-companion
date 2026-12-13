@@ -44,6 +44,29 @@ if new_timer not in app:
 
 app = app.replace('$("answerList").querySelectorAll("input").forEach(x=>x.disabled=true);',
                   '$("answerList").querySelectorAll("input,select").forEach(x=>x.disabled=true);')
+
+# Start every round with a clean answer sheet, including multiplayer clients.
+old_next = 'round++;updateLabels();$("spinBtn").disabled=false;'
+new_next = 'round++;answers=players.map(()=>"");updateLabels();$("spinBtn").disabled=false;'
+if new_next not in app:
+    if old_next not in app:
+        raise SystemExit("Cannot locate next-round transition for answer reset.")
+    app = app.replace(old_next, new_next, 1)
+
+old_snapshot = 'function roomSnapshot(){return {app:"hitster-bingo",hostUid:mpUid,players,boards,mode,round,currentCatId:currentCat&&currentCat.id,duration,timeLeft,phase,started,pendingResults,preRoundBoards,roundCard,roundBonus,timerEndAt:mpTimerEndAt,updatedAt:Date.now()}}'
+new_snapshot = 'function roomSnapshot(){return {app:"hitster-bingo",hostUid:mpUid,players,answers,boards,mode,round,currentCatId:currentCat&&currentCat.id,duration,timeLeft,phase,started,pendingResults,preRoundBoards,roundCard,roundBonus,timerEndAt:mpTimerEndAt,updatedAt:Date.now()}}'
+if new_snapshot not in app:
+    if old_snapshot not in app:
+        raise SystemExit("Cannot locate multiplayer room snapshot.")
+    app = app.replace(old_snapshot, new_snapshot, 1)
+
+old_subscribe = 'const priorAnswers=answers;players=d.players||[];answers=players.map((p,i)=>priorAnswers[i]||"");'
+new_subscribe = 'players=d.players||[];answers=Array.isArray(d.answers)?d.answers:players.map(()=>"");'
+if new_subscribe not in app:
+    if old_subscribe not in app:
+        raise SystemExit("Cannot locate multiplayer answer synchronization.")
+    app = app.replace(old_subscribe, new_subscribe, 1)
+
 app = app.replace('"A játékosok a saját eszközükről küldik be a válaszukat."',
                   '"A játékosok a saját eszközükről küldik be a válaszukat. Az idő lejárta után is válaszolhatnak, amíg a host le nem zárja a kört."')
 
