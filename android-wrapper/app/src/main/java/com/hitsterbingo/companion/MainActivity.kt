@@ -183,7 +183,7 @@ class MainActivity : Activity() {
                     type = params.acceptTypes.firstOrNull { it.contains("/") } ?: "*/*"
                 }
                 return try {
-                    startActivityForResult(Intent.createChooser(intent, "Fájl kiválasztása"), 72)
+                    this@MainActivity.startActivityForResult(Intent.createChooser(intent, "Fájl kiválasztása"), 72)
                     true
                 } catch (_: Exception) {
                     filePathCallback = null
