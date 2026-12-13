@@ -3,70 +3,176 @@ package com.hitsterbingo.companion
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
-    private lateinit var web: WebView
-    private lateinit var assets: WebViewAssetLoader
+    private lateinit var bopster: WebView
+    private lateinit var bingo: WebView
+    private lateinit var panel: LinearLayout
+    private lateinit var status: TextView
+    private lateinit var assetLoader: WebViewAssetLoader
+    private var expanded = true
+
+    inner class NativeBridge {
+        @JavascriptInterface fun onPlaylistUpdate(json: String) {
+            runOnUiThread {
+                if (::bopster.isInitialized) bopster.evaluateJavascript("window.__hbSetPlaylist && window.__hbSetPlaylist($json)", null)
+                updateStatus("Bopster-lista szinkronizálva")
+            }
+        }
+        @JavascriptInterface fun onTrackFound(json: String) {
+            runOnUiThread {
+                if (::bingo.isInitialized) {
+                    bingo.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($json)", null)
+                    updateStatus("Dal felismerve – adatok átadva a Bingónak")
+                    expandPanel()
+                }
+            }
+        }
+        @JavascriptInterface fun onBridgeStatus(message: String) {
+            runOnUiThread { updateStatus(message) }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        assets = WebViewAssetLoader.Builder()
+        window.statusBarColor = Color.rgb(13, 13, 24)
+        window.navigationBarColor = Color.BLACK
+        assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
-        web = WebView(this).apply {
-            layoutParams = ViewGroup.LayoutParams(-1, -1)
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.databaseEnabled = true
-            settings.mediaPlaybackRequiresUserGesture = true
-            settings.javaScriptCanOpenWindowsAutomatically = false
-            settings.setSupportMultipleWindows(false)
-            settings.allowFileAccess = false
-            settings.allowContentAccess = false
-            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            webChromeClient = object : WebChromeClient() {
-                override fun onPermissionRequest(request: PermissionRequest) {
-                    val camera = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
-                    if (camera && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                        runOnUiThread { request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) }
-                    } else runOnUiThread { request.deny() }
-                }
+
+        val root = FrameLayout(this)
+        bopster = createWebView(false)
+        bopster.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
+        root.addView(bopster, FrameLayout.LayoutParams(-1, -1))
+
+        panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(16, 16, 24))
+                setStroke(dp(1), Color.rgb(120, 103, 187))
+                cornerRadii = floatArrayOf(dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat(),0f,0f,0f,0f)
             }
-            webViewClient = object : WebViewClient() {
-                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
-                    assets.shouldInterceptRequest(request.url)
-                override fun onPageFinished(view: WebView, url: String) {
-                    if (url.startsWith("https://bopster.app/") || url.startsWith("https://www.bopster.app/")) {
-                        val js = assets.open("bridge-inject.js").bufferedReader().use { it.readText() }
-                        evaluateJavascript(js, null)
-                    }
+            elevation = dp(18).toFloat()
+        }
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), 0, dp(10), 0)
+            setBackgroundColor(Color.rgb(34, 29, 57))
+        }
+        val title = TextView(this).apply {
+            text = "HITSTER BINGO"
+            setTextColor(Color.WHITE)
+            textSize = 12f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+        status = TextView(this).apply {
+            text = "Bopster Live kapcsolat indul…"
+            setTextColor(Color.LTGRAY)
+            textSize = 10f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val toggle = Button(this).apply {
+            text = "Lehajtás"
+            textSize = 10f
+            setOnClickListener { if (expanded) collapsePanel() else expandPanel() }
+        }
+        bar.addView(title, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, -1))
+        bar.addView(status, LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = dp(10); rightMargin = dp(6) })
+        bar.addView(toggle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)))
+        panel.addView(bar, LinearLayout.LayoutParams(-1, dp(48)))
+
+        bingo = createWebView(true)
+        bingo.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
+        panel.addView(bingo, LinearLayout.LayoutParams(-1, 0, 1f))
+        val panelHeight = (resources.displayMetrics.heightPixels * 0.48f).toInt()
+        root.addView(panel, FrameLayout.LayoutParams(-1, panelHeight, Gravity.BOTTOM))
+        setContentView(root)
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), 71)
+
+        bingo.loadUrl("https://appassets.androidplatform.net/assets/companion/index.html?embed=1&native=1")
+        bopster.loadUrl("https://bopster.app/en/live")
+    }
+
+    private fun createWebView(isLocal: Boolean): WebView = WebView(this).apply {
+        settings.javaScriptEnabled = true
+        settings.domStorageEnabled = true
+        settings.databaseEnabled = true
+        settings.mediaPlaybackRequiresUserGesture = true
+        settings.javaScriptCanOpenWindowsAutomatically = false
+        settings.setSupportMultipleWindows(false)
+        settings.allowFileAccess = false
+        settings.allowContentAccess = false
+        settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                val camera = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
+                if (camera && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                    runOnUiThread { request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) }
+                else runOnUiThread { request.deny() }
+            }
+        }
+        webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
+                if (isLocal) assetLoader.shouldInterceptRequest(request.url) else null
+            override fun onPageFinished(view: WebView, url: String) {
+                if (!isLocal && (url.startsWith("https://bopster.app/") || url.startsWith("https://www.bopster.app/"))) {
+                    val js = assets.open("bridge-inject.js").bufferedReader().use { it.readText() }
+                    evaluateJavascript(js, null)
                 }
             }
         }
-        setContentView(web)
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), 71)
-        web.loadUrl("https://bopster.app/en/live")
     }
+
+    private fun updateStatus(message: String) { if (::status.isInitialized) status.text = message }
+    private fun expandPanel() {
+        expanded = true
+        bingo.visibility = View.VISIBLE
+        panel.layoutParams = (panel.layoutParams as FrameLayout.LayoutParams).apply {
+            height = (resources.displayMetrics.heightPixels * 0.48f).toInt()
+        }
+        (panel.getChildAt(0) as? LinearLayout)?.let { (it.getChildAt(2) as? Button)?.text = "Lehajtás" }
+    }
+    private fun collapsePanel() {
+        expanded = false
+        bingo.visibility = View.GONE
+        panel.layoutParams = (panel.layoutParams as FrameLayout.LayoutParams).apply { height = dp(48) }
+        (panel.getChildAt(0) as? LinearLayout)?.let { (it.getChildAt(2) as? Button)?.text = "Bingo" }
+    }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onBackPressed() {
-        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+        if (::bopster.isInitialized && bopster.canGoBack()) bopster.goBack() else super.onBackPressed()
     }
-
     override fun onDestroy() {
-        if (::web.isInitialized) web.destroy()
+        if (::bopster.isInitialized) bopster.destroy()
+        if (::bingo.isInitialized) bingo.destroy()
         super.onDestroy()
     }
 }
