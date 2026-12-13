@@ -31,7 +31,7 @@
     });
   }
   window.__hbPlayCurrentSong = () => {
-    const el = findAction([/^play song$/i,/^play$/i,/^start playback$/i,/^start playing$/i]);
+    const el = findAction([/\\bplay song\\b/i,/^play$/i,/start playback/i,/start playing/i]);
     if (el) {
       clickTarget(el);
       say("Bopster: a Play Song vezérlő aktiválva.");
@@ -51,17 +51,17 @@
     return false;
   };
   window.__hbNextSong = () => {
-    const el = findAction([/^next song$/i,/^next track$/i,/^next$/i,/^skip(?: song| track)?$/i,/^következő(?: dal)?$/i]);
+    const el = findAction([/\\bnext song\\b/i,/\\bnext track\\b/i,/^next$/i,/\\bskip(?: song| track)?\\b/i,/^következő(?: dal)?$/i]);
     if (el) {
       clickTarget(el);
       say("Bopster: következő dal vezérlő aktiválva.");
       return true;
     }
-    const back = findAction([/^back to playlists$/i,/^playlists$/i,/^back$/i]);
+    const back = findAction([/back to playlists/i,/^playlists$/i,/^back$/i]);
     if (back) {
-      say("A Bopster ezen a lejátszási nézeten nem kínál külön Következő gombot. Visszalépek a listához; ott választható a következő dal.");
       clickTarget(back);
-      return false;
+      say("A Bopster nem ad külön következő-dal gombot ezen a nézeten; visszaléptem a playlist-választáshoz.");
+      return true;
     }
     say("A Bopster nem kínál felismert Következő dal vezérlőt ezen a képernyőn.");
     return false;
