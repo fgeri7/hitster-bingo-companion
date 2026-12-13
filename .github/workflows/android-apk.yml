@@ -21,6 +21,11 @@ jobs:
           cp bopster-integration.js bopster-integration.css pwa-source/
           python3 android-wrapper/patch-pwa.py pwa-source
           cp -a pwa-source/. android-wrapper/app/src/main/assets/companion/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hitster-bingo-pwa-source
+          path: pwa-source/
+          if-no-files-found: error
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
