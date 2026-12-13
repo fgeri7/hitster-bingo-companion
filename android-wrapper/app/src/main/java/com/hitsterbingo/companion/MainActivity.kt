@@ -1,9 +1,7 @@
 package com.hitsterbingo.companion
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -12,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
-import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -22,8 +19,6 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
@@ -123,8 +118,6 @@ class MainActivity : Activity() {
         bingo.loadUrl("https://appassets.androidplatform.net/assets/companion/index.html?embed=1&native=1")
         bopster.loadUrl("https://bopster.app/en/live")
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), 71)
     }
 
     private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
@@ -189,12 +182,6 @@ class MainActivity : Activity() {
                     filePathCallback = null
                     false
                 }
-            }
-            override fun onPermissionRequest(request: PermissionRequest) {
-                val camera = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
-                if (camera && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
-                    runOnUiThread { request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) }
-                else runOnUiThread { request.deny() }
             }
         }
         webViewClient = object : WebViewClient() {
