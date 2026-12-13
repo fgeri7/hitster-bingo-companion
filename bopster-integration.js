@@ -21,7 +21,7 @@
       input.dispatchEvent(new Event("change", {bubbles:true}));
     });
     const status = document.getElementById("hb-bopster-status");
-    if (status) status.textContent = "Bopsterből átvett dal: " + artist + " – " + title + " (" + year + ")";
+    if (status) status.textContent = "A host felfedte a kártyát: " + artist + " – " + title + " (" + year + "). Most ellenőrizzétek a válaszokat.";
     return true;
   };
 })();
