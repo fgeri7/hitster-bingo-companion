@@ -37,6 +37,7 @@
     const attempt = ++playbackAttempt;
     let confirmed = false;
     let checks = 0;
+    let poll = null;
     const requested = new WeakSet();
     const finish = () => {
       if (confirmed || attempt !== playbackAttempt) return;
@@ -60,7 +61,7 @@
     const playButton = findAction([/\bplay song\b/i,/^play$/i,/start playback/i,/start playing/i]);
     if (playButton) clickTarget(playButton);
     say("Zene indítása… az időmérő csak a tényleges lejátszáskor indul.");
-    const poll = setInterval(() => {
+    poll = setInterval(() => {
       if (confirmed || attempt !== playbackAttempt) { clearInterval(poll); return; }
       checks++;
       const media = mediaElements();
