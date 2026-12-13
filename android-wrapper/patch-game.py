@@ -97,10 +97,13 @@ native_playback_hook = '''
 if(new URLSearchParams(location.search).get("native")==="1"){
  document.documentElement.classList.add("native-mode");
  window.__hbStartTimerAfterPlayback=()=>{
-  if(mpRole==="client"||!started)return false;
-  if(phase==="idle"&&!currentCat)spin();
-  if(phase!=="ready"||!currentCat)return false;
-  startTimer();
+  if(mpRole==="client")return false;
+  // The host has already drawn the category; do not gate playback on the
+  // separate setup flag, which can be stale after WebView restoration.
+  if(!currentCat && phase==="idle")spin();
+  if(!currentCat)return false;
+  if(phase!=="ready" && phase!=="answer")phase="ready";
+  if(phase==="ready")startTimer();
   show("game");
   return phase==="answer";
  };
