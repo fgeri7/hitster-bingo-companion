@@ -31,7 +31,7 @@ Az alkalmazás automatikusan publikálódik a [GitHub Pages webhelyre](https://f
 - A GitHub Pages forrása **GitHub Actions**.
 - A sikeres telepítést a repository **Actions** fülén a „Deploy Hitster Bingo to GitHub Pages” futás jelzi.
 
-## Használat
+## Használat – PWA változat
 1. Nyisd meg a publikált HTTPS-webcímet.
 2. Androidon Chrome-ban nyisd meg a webcímet, majd válaszd a menüben az „Alkalmazás telepítése” vagy „Hozzáadás a kezdőképernyőhöz” lehetőséget.
 3. Több eszközös játékhoz a házigazda adja meg a nevét, hozza létre a szobát, majd ossza meg a négyjegyű kódot. A többiek a saját telefonjukon adják meg a nevüket és a kódot. A házigazda legalább két játékos csatlakozása után indíthatja a partit.
@@ -45,7 +45,14 @@ Az alkalmazás automatikusan publikálódik a [GitHub Pages webhelyre](https://f
 - A szobamenet ugyanazon az eszközön automatikusan visszaállítható, ha a böngésző megőrizte a Firebase anonim munkamenetet.
 - A böngésző tárhelyének törlése a helyi mentést is törölheti. Fontos parti előtt exportáljatok biztonsági másolatot.
 
+## Android alkalmazás – Bopster Live integráció
+- Az Android APK-ban a Bingo a főképernyő; a **Zene** gombbal lehet átváltani a Bopster Live-ra.
+- A Bopsterben playlistet kell választani; a fizikai kártyák QR-kódját nem kell beolvasni.
+- A **Lejátszás**, **Felfedés** és **Következő** vezérlők a Bingo képernyőről használhatók.
+- A felfedett Bopster-kártya látható szövegéből az alkalmazás megpróbálja átvenni az előadót, a címet és az évet. Ez kísérleti felületi integráció, nem hivatalos Bopster API, ezért valódi készüléken ellenőrizni kell.
+
 ## Korlátok
+- A PWA önmagában nem tartalmaz zenelejátszást vagy automatikus Bopster-adatátvételt; ezek az Android-változat kísérleti integrációjához tartoznak.
 - A többeszközös módhoz internetkapcsolat és a Firestore szabályblokk egyszeri hozzáadása szükséges.
 - A házigazda eszközének online kell maradnia a parti alatt.
 - Nem tartalmaz zenelejátszást, Bopster/HITSTER QR-olvasást vagy automatikus kártyafelismerést.
