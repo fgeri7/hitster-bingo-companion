@@ -101,6 +101,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), 0, dp(10), 0)
             setBackgroundColor(Color.rgb(34, 29, 57))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { if (expanded) collapsePanel() else expandPanel() }
         }
         val title = TextView(this).apply {
             text = "HITSTER BINGO"
@@ -117,14 +120,18 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val toggle = Button(this).apply {
-            text = "Lehajtás"
-            textSize = 10f
+            text = "Bingo"
+            textSize = 12f
+            minWidth = dp(76)
+            isAllCaps = false
             setOnClickListener { if (expanded) collapsePanel() else expandPanel() }
         }
         bar.addView(title, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, -1))
         bar.addView(status, LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = dp(10); rightMargin = dp(6) })
         bar.addView(toggle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)))
-        panel.addView(bar, LinearLayout.LayoutParams(-1, dp(48)))
+        panel.isClickable = true
+        panel.isFocusable = true
+        panel.addView(bar, LinearLayout.LayoutParams(-1, dp(56)))
 
         bingo = createWebView(true)
         bingo.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
@@ -132,6 +139,7 @@ class MainActivity : Activity() {
         val panelHeight = (resources.displayMetrics.heightPixels * 0.48f).toInt()
         root.addView(panel, FrameLayout.LayoutParams(-1, panelHeight, Gravity.BOTTOM))
         setContentView(root)
+        panel.bringToFront()
         collapsePanel()
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
@@ -208,7 +216,7 @@ class MainActivity : Activity() {
     private fun collapsePanel() {
         expanded = false
         bingo.visibility = View.GONE
-        panel.layoutParams = (panel.layoutParams as FrameLayout.LayoutParams).apply { height = dp(48) }
+        panel.layoutParams = (panel.layoutParams as FrameLayout.LayoutParams).apply { height = dp(56) }
         (panel.getChildAt(0) as? LinearLayout)?.let { (it.getChildAt(2) as? Button)?.text = "Bingo" }
     }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
