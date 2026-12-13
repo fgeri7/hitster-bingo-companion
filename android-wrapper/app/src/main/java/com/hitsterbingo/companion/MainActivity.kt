@@ -159,7 +159,7 @@ class MainActivity : Activity() {
                 filePathCallback = callback
                 val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
-                    type = params.acceptTypes.firstOrNull { it.isNotBlank() } ?: "*/*"
+                    type = params.acceptTypes.firstOrNull { it.contains("/") } ?: "*/*"
                 }
                 return try {
                     startActivityForResult(Intent.createChooser(intent, "Fájl kiválasztása"), 72)
