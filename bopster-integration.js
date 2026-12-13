@@ -7,7 +7,7 @@
   const trackId=s=>{const m=String(s||"").match(/(?:open\.spotify\.com\/(?:intl-[a-z]{2}\/)?track\/|spotify:track:)([A-Za-z0-9]{22})/i);return m?m[1]:""};
   let songs=[];
   const post=()=>window.AndroidBingoBridge?.onPlaylistUpdate?.(JSON.stringify(songs));
-  const status=t=>{const e=$("hb-bopster-status");if(e)e.textContent=t};
+  const status=t=>{const e=$("hb-bopster-status");if(e)e.textContent=t;const r=$("hb-bopster-status-reveal");if(r)r.textContent=t};
   function parse(text){const out=[];for(const line of String(text||"").replace(/^\uFEFF/,"").split(/\r?\n/)){if(!line.trim())continue;const p=line.trim().split("|").map(x=>x.trim());if(p.length!==4)continue;const [artist,title,y,url]=p,year=Number(y),id=trackId(url);if(artist&&title&&Number.isInteger(year)&&year>=1900&&year<=2099&&id)out.push({artist,title,year,spotifyUrl:url,trackId:id})}return out}
   function apply(song){
     if(!song||!song.artist||!song.title||!Number.isInteger(Number(song.year)))return;
