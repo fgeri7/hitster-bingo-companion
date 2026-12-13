@@ -47,16 +47,19 @@
   }
   window.__hbPlayCurrentSong=()=>{const el=findButton(["play song","play"]);if(!el){say("Nem találom a Bopster lejátszás gombját.");return false}el.click();say("Bopster lejátszás elindítva.");return true};
   window.__hbNextSong=()=>{const el=findButton(["next song","next"]);if(!el){say("Nem találom a Bopster következő dal gombját.");return false}el.click();say("Bopster következő dal.");lastKey="";return true};
-  function scanRevealedSong(){
-    if(!playlist.length)return;
-    const visible=[...document.querySelectorAll("h1,h2,h3,p,span,div,button")]
+  function visibleTexts(){
+    return [...document.querySelectorAll("h1,h2,h3,p,span,div,button")]
       .filter(el=>{const r=el.getBoundingClientRect(),st=getComputedStyle(el);return r.width>0&&r.height>0&&st.display!=="none"&&st.visibility!=="hidden"})
       .map(el=>norm(el.innerText||el.textContent||""))
       .filter(t=>t.length>3&&t.length<260);
+  }
+  function scanRevealedSong(before=new Set()){
+    if(!playlist.length)return;
+    const visible=visibleTexts(),fresh=visible.filter(t=>!before.has(t));
     let match=null;
     for(const song of playlist){
       const a=norm(song.artist),t=norm(song.title);
-      if(a&&t&&visible.some(x=>x.includes(a)&&x.includes(t))){match=song;break}
+      if(a&&t&&fresh.some(x=>x.includes(a)&&x.includes(t))){match=song;break}
     }
     if(!match){
       const body=norm(document.body?.innerText||"");
@@ -64,19 +67,21 @@
       if(found.length===1)match=found[0];
     }
     if(match){send(JSON.stringify(match));say("Bopster-felfedésből átvett dal: "+match.artist+" – "+match.title)}
-    else say("A Bopster felfedte a kártyát, de a dal adatait nem sikerült beazonosítani.");
+    else say("A Bopster felfedte a kártyát, de a dal adatait nem sikerült egyértelműen beazonosítani.");
+  }
+  function captureReveal(){
+    const before=new Set(visibleTexts());
+    setTimeout(()=>scanRevealedSong(before),450);
+    setTimeout(()=>scanRevealedSong(before),1100);
   }
   window.__hbRevealCurrentSong=()=>{
     const el=findButton(["reveal song","reveal"]);
     if(!el){say("Nem találom a Bopster Reveal Song gombját.");return false}
-    el.click();say("Bopster-kártya felfedése, daladatok átvétele…");
-    setTimeout(scanRevealedSong,450);setTimeout(scanRevealedSong,1100);return true;
+    captureReveal();el.click();say("Bopster-kártya felfedése, daladatok átvétele…");return true;
   };
   document.addEventListener("click",event=>{
     const el=event.target?.closest?.("button,[role=button]");
-    if(el&&/reveal\s*song|reveal/i.test((el.innerText||el.getAttribute("aria-label")||"").trim())){
-      setTimeout(scanRevealedSong,450);setTimeout(scanRevealedSong,1100);
-    }
+    if(el&&/reveal\s*song|reveal/i.test((el.innerText||el.getAttribute("aria-label")||"").trim()))captureReveal();
   },true);
 
   async function scan(){
