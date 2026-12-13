@@ -143,7 +143,7 @@ class MainActivity : Activity() {
         bopsterMode = true
         bopster.visibility = View.VISIBLE
         bingo.visibility = View.GONE
-        toolbar.visibility = View.GONE
+        toolbar.getChildAt(1).visibility = View.GONE
         modeButton.text = "Játék"
         setStatus("Válassz lejátszási listát a Bopsterben, majd térj vissza a játékhoz.")
     }
@@ -153,6 +153,7 @@ class MainActivity : Activity() {
         bopster.visibility = View.GONE
         bingo.visibility = View.VISIBLE
         toolbar.visibility = View.VISIBLE
+        toolbar.getChildAt(1).visibility = View.VISIBLE
         modeButton.text = "Zene"
     }
 
