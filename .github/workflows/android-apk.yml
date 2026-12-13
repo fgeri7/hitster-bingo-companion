@@ -2,11 +2,6 @@ name: Android APK # rebuild with Android file picker # rebuilt after native pane
 on:
   push:
     branches: [main]
-    paths:
-      - 'android-wrapper/**'
-      - '_source/**'
-      - 'bopster-integration.*'
-      - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 permissions:
   contents: read
