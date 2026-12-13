@@ -50,7 +50,15 @@ class MainActivity : Activity() {
         @JavascriptInterface fun onPlaybackStarted() {
             runOnUiThread {
                 if (bingoReady) {
-                    bingo.evaluateJavascript("window.__hbStartTimerAfterPlayback && window.__hbStartTimerAfterPlayback()", null)
+                    // Bring the Bingo screen forward as soon as the song really starts.
+                    showBingo()
+                    bingo.evaluateJavascript("window.__hbStartTimerAfterPlayback && window.__hbStartTimerAfterPlayback()") { result ->
+                        if (result != "true") {
+                            setStatus("A zene elindult, de a játék még nincs elindítva. Indítsd el a játékot, majd próbáld újra.")
+                        } else {
+                            setStatus("A zene elindult · válaszlap és 25 mp-es időmérő aktív")
+                        }
+                    }
                 }
             }
         }
