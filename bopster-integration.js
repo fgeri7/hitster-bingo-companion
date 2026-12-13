@@ -26,7 +26,7 @@
       $("hb-bopster-file").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{songs=parse(await f.text());if(!songs.length)throw Error();localStorage.setItem(KEY,JSON.stringify(songs));post();status("Importálva: "+songs.length+" dal. A Live-kapcsolat aktív.");}catch(_){status("A TXT formátuma nem megfelelő. Elvárt: Előadó|Cím|Év|Spotify URL.")}e.target.value=""};
     }
     const reveal=$("revealPanel");
-    if(reveal&&!$("hb-bopster-status-reveal")){const p=document.createElement("p");p.id="hb-bopster-status-reveal";p.className="small muted";p.textContent="A dal adatai automatikusan érkezhetnek a Bopster Live-ból.";reveal.insertBefore(p,reveal.firstChild)}
+    if(reveal&&!$("hb-bopster-status-reveal")){const wrap=document.createElement("div");wrap.id="hb-bopster-status-wrap";wrap.className="field";const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.id="hb-bopster-reveal-btn";btn.textContent="Bopster-kártya felfedése és adatátvétel";btn.onclick=()=>window.AndroidBingoBridge?.revealBopster?.();if(window.AndroidBingoBridge?.revealBopster)wrap.append(btn);const p=document.createElement("p");p.id="hb-bopster-status-reveal";p.className="small muted";p.textContent="A dal adatai automatikusan érkezhetnek a Bopster Live-ból.";wrap.append(p);reveal.insertBefore(wrap,reveal.firstChild)}
   }
   function init(){try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");songs=Array.isArray(x)?x:[]}catch(_){songs=[]}build();if(songs.length)status("Importálva: "+songs.length+" dal · készen áll a Live-kapcsolatra.");post()}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
