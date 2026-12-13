@@ -119,6 +119,7 @@ class MainActivity : Activity() {
         val panelHeight = (resources.displayMetrics.heightPixels * 0.48f).toInt()
         root.addView(panel, FrameLayout.LayoutParams(-1, panelHeight, Gravity.BOTTOM))
         setContentView(root)
+        collapsePanel()
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), 71)
@@ -137,6 +138,8 @@ class MainActivity : Activity() {
         settings.allowFileAccess = false
         settings.allowContentAccess = false
         settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        android.webkit.CookieManager.getInstance().setAcceptCookie(true)
+        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
         webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 val camera = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
