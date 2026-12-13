@@ -97,8 +97,11 @@ native_playback_hook = '''
 if(new URLSearchParams(location.search).get("native")==="1"){
  document.documentElement.classList.add("native-mode");
  window.__hbStartTimerAfterPlayback=()=>{
-  if(mpRole==="client"||phase!=="ready"||!currentCat)return false;
+  if(mpRole==="client"||!started)return false;
+  if(phase==="idle"&&!currentCat)spin();
+  if(phase!=="ready"||!currentCat)return false;
   startTimer();
+  show("game");
   return phase==="answer";
  };
 }
