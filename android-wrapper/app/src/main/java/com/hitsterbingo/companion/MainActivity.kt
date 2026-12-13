@@ -146,7 +146,8 @@ class MainActivity : Activity() {
             insets
         }
 
-        bingo.loadUrl("https://appassets.androidplatform.net/assets/companion/index.html?embed=1&native=1")
+        // The game UI is served from GitHub Pages so fixes can ship without reinstalling the APK.
+        bingo.loadUrl("https://fgeri7.github.io/hitster-bingo-companion/?embed=1&native=1")
         bopster.loadUrl("https://bopster.app/en/live")
 
     }
@@ -219,7 +220,7 @@ class MainActivity : Activity() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
                 if (isLocal) assetLoader.shouldInterceptRequest(request.url) else null
             override fun onPageFinished(view: WebView, url: String) {
-                if (isLocal && url.startsWith("https://appassets.androidplatform.net/")) {
+                if (isLocal && url.startsWith("https://fgeri7.github.io/hitster-bingo-companion/")) {
                     bingoReady = true
                     if (pendingSongJson.isNotBlank()) {
                         bingo.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($pendingSongJson)", null)
