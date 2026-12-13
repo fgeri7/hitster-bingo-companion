@@ -12,23 +12,52 @@
   const spotifyId=s=>{const m=String(s||"").match(/(?:open\.spotify\.com\/(?:intl-[a-z]{2}\/)?track\/|spotify:track:)([A-Za-z0-9]{22})/i);return m?m[1]:""};
   const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   function resolve(raw){
-    let id=spotifyId(raw);if(id&&byId.has(id))return byId.get(id);
-    let obj;try{obj=JSON.parse(decodeURIComponent(String(raw)))}catch(_){try{obj=JSON.parse(String(raw))}catch(__){}}
-    if(obj){
+    const text=String(raw||"");
+    const id0=spotifyId(text);
+    if(id0&&byId.has(id0))return byId.get(id0);
+    const candidates=[text];
+    try{candidates.push(decodeURIComponent(text))}catch(_){}
+    try{if(/^[A-Za-z0-9+/]+=*$/.test(text)&&text.length>20)candidates.push(atob(text))}catch(_){}
+    for(const candidate of candidates){
+      try{
+        const u=new URL(candidate);
+        const get=keys=>{for(const k of keys){const v=u.searchParams.get(k);if(v)return v}return ""};
+        const artist=get(["artist","artistName","performer","artist_name"]);
+        const title=get(["title","trackTitle","song","track_name"]);
+        const year=Number((get(["year","releaseYear","release_year","date"])||"").slice(0,4));
+        const trackUrl=get(["url","trackUrl","spotifyUrl","spotify_url"])||candidate;
+        if(artist&&title&&Number.isInteger(year)&&year>=1900&&year<=2099){
+          const id=spotifyId(trackUrl)||spotifyId(candidate);
+          const match=playlist.find(x=>(id&&x.trackId===id)||(norm(x.artist)===norm(artist)&&norm(x.title)===norm(title)));
+          return match?{...match,artist,title,year,trackId:id||match.trackId,spotifyUrl:trackUrl}:{artist,title,year,trackId:id,spotifyUrl:trackUrl};
+        }
+      }catch(_){}
+      let obj;
+      try{obj=JSON.parse(candidate)}catch(_){}
+      if(!obj)continue;
       const stack=[obj];
       while(stack.length){
         const v=stack.pop();if(!v||typeof v!=="object")continue;
-        const artist=v.artist||v.artistName||v.performer||v.artist_name;
+        const artist=v.artist||v.artistName||v.performer||v.artist_name||(Array.isArray(v.artists)?v.artists.map(x=>typeof x==="string"?x:x.name).join(", "):"");
         const title=v.title||v.trackTitle||v.song||v.track_name||v.name;
-        const year=Number(v.year||v.releaseYear||v.release_year);
-        if(artist&&title&&Number.isInteger(year)){
-          const match=playlist.find(s=>norm(s.artist)===norm(artist)&&norm(s.title)===norm(title));
-          if(match)return {...match,artist,title,year};
+        const rawYear=v.year||v.releaseYear||v.release_year||v.releaseDate||v.date||"";
+        const year=Number(String(rawYear).slice(0,4));
+        const trackUrl=v.url||v.trackUrl||v.spotifyUrl||v.spotify_url||v.uri||"";
+        const id=spotifyId(trackUrl)||spotifyId(text);
+        if(artist&&title&&Number.isInteger(year)&&year>=1900&&year<=2099){
+          const match=playlist.find(x=>(id&&x.trackId===id)||(norm(x.artist)===norm(artist)&&norm(x.title)===norm(title)));
+          return match?{...match,artist,title,year,trackId:id||match.trackId,spotifyUrl:trackUrl||match.spotifyUrl}:{artist,title,year,trackId:id,spotifyUrl:trackUrl};
         }
-        Object.values(v).forEach(x=>{if(x&&typeof x==="object")stack.push(x);else if(typeof x==="string"){const tid=spotifyId(x);if(tid&&byId.has(tid))stack.push(byId.get(tid))}});
+        Object.values(v).forEach(x=>{
+          if(x&&typeof x==="object")stack.push(x);
+          else if(typeof x==="string"){
+            const tid=spotifyId(x);if(tid&&byId.has(tid))stack.push(byId.get(tid));
+            else if((x.trim().startsWith("{")||x.trim().startsWith("["))){try{stack.push(JSON.parse(x))}catch(_){}}
+          }
+        });
       }
     }
-    id=spotifyId(raw);return id?byId.get(id)||null:null;
+    const id=spotifyId(text);return id?byId.get(id)||null:null;
   }
   function send(raw){
     const song=resolve(raw);if(!song)return;
