@@ -31,7 +31,7 @@
     });
   }
   window.__hbPlayCurrentSong = () => {
-    const el = findAction([/\\bplay song\\b/i,/^play$/i,/start playback/i,/start playing/i]);
+    const el = findAction([/\bplay song\b/i,/^play$/i,/start playback/i,/start playing/i]);
     if (el) {
       clickTarget(el);
       say("Bopster: a Play Song vezérlő aktiválva.");
@@ -51,7 +51,7 @@
     return false;
   };
   window.__hbNextSong = () => {
-    const el = findAction([/\\bnext song\\b/i,/\\bnext track\\b/i,/^next$/i,/\\bskip(?: song| track)?\\b/i,/^következő(?: dal)?$/i]);
+    const el = findAction([/\bnext song\b/i,/\bnext track\b/i,/^next$/i,/\bskip(?: song| track)?\b/i,/^következő(?: dal)?$/i]);
     if (el) {
       clickTarget(el);
       say("Bopster: következő dal vezérlő aktiválva.");
@@ -127,11 +127,11 @@
     }, delay));
   }
   window.__hbRevealCurrentSong = () => {
-    const el = findButton(["reveal song", "reveal"]);
-    if (!el) { say("Előbb tölts be egy dalt a Bopsterben."); return false; }
+    const el = findAction([/reveal song/i,/^reveal$/i,/show answer/i,/show song/i,/felfed/i]);
+    if (!el) { say("Nem találom a Bopster felfedés gombját. Nyisd meg a kiválasztott playlistet, és próbáld újra."); return false; }
+    clickTarget(el);
+    say("Bopster: dal felfedve, adatok keresése…");
     captureReveal();
-    el.click();
-    say("Bopster: dal felfedése és adatátvétel…");
     return true;
   };
   // Only the host's explicit in-app action may reveal and transfer a card.
