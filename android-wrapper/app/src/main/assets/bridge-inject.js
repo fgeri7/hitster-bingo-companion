@@ -14,10 +14,7 @@
   function clickTarget(el) {
     const target = el.closest("button,[role=button],a,[tabindex]") || el;
     target.scrollIntoView?.({block:"center",inline:"center"});
-    target.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerType:"touch"}));
-    target.dispatchEvent(new MouseEvent("mousedown",{bubbles:true}));
-    target.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,pointerType:"touch"}));
-    target.dispatchEvent(new MouseEvent("mouseup",{bubbles:true}));
+    // A single DOM click avoids duplicate pointer-up/click activation in React controls.
     target.click();
     return target;
   }
@@ -30,22 +27,36 @@
       return patterns.some(p => p.test(label));
     });
   }
+  function playMediaIfPaused() {
+    const media = [...document.querySelectorAll("audio,video")].filter(el => el.src || el.currentSrc);
+    if (media.some(el => !el.paused)) return true;
+    const active = media.find(el => el.paused);
+    if (!active) return false;
+    try {
+      const result = active.play();
+      if (result && typeof result.catch === "function") result.catch(() => say("A Bopster lejátszását a saját felületén kell elindítani."));
+      return true;
+    } catch (_) { return false; }
+  }
   window.__hbPlayCurrentSong = () => {
+    const media = [...document.querySelectorAll("audio,video")].filter(el => el.src || el.currentSrc);
+    if (media.some(el => !el.paused)) {
+      say("A dal már lejátszás alatt van.");
+      return true;
+    }
     const el = findAction([/\bplay song\b/i,/^play$/i,/start playback/i,/start playing/i]);
     if (el) {
       clickTarget(el);
-      say("Bopster: a Play Song vezérlő aktiválva.");
+      say("Lejátszás indítása…");
+      // Some Bopster cards attach the audio source after the button action.
+      setTimeout(() => {
+        if (playMediaIfPaused()) say("Lejátszási kérés elküldve.");
+      }, 450);
       return true;
     }
-    const media = [...document.querySelectorAll("audio,video")].filter(el => el.src || el.currentSrc);
-    const active = media.find(el => el.paused);
-    if (active) {
-      try {
-        const result = active.play();
-        if (result && typeof result.catch === "function") result.catch(() => say("A Bopster lejátszását a saját felületén kell elindítani."));
-        say("Lejátszási kérés elküldve.");
-        return true;
-      } catch (_) {}
+    if (playMediaIfPaused()) {
+      say("Lejátszási kérés elküldve.");
+      return true;
     }
     say("Nem találom a Bopster Play Song gombját. Ellenőrizd, hogy már betöltöttél-e egy dalt.");
     return false;
