@@ -31,18 +31,25 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var assetLoader: WebViewAssetLoader
     private var expanded = true
+    private var bopsterReady = false
+    private var bingoReady = false
+    private var currentPlaylistJson = "[]"
+    private var pendingSongJson = ""
 
     inner class NativeBridge {
         @JavascriptInterface fun onPlaylistUpdate(json: String) {
             runOnUiThread {
-                if (::bopster.isInitialized) bopster.evaluateJavascript("window.__hbSetPlaylist && window.__hbSetPlaylist($json)", null)
+                currentPlaylistJson = json
+                if (::bopster.isInitialized && bopsterReady) bopster.evaluateJavascript("window.__hbSetPlaylist && window.__hbSetPlaylist($json)", null)
                 updateStatus("Bopster-lista szinkronizálva")
             }
         }
         @JavascriptInterface fun onTrackFound(json: String) {
             runOnUiThread {
-                if (::bingo.isInitialized) {
+                pendingSongJson = json
+                if (::bingo.isInitialized && bingoReady) {
                     bingo.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($json)", null)
+                    pendingSongJson = ""
                     updateStatus("Dal felismerve – adatok átadva a Bingónak")
                     expandPanel()
                 }
@@ -142,9 +149,17 @@ class MainActivity : Activity() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
                 if (isLocal) assetLoader.shouldInterceptRequest(request.url) else null
             override fun onPageFinished(view: WebView, url: String) {
-                if (!isLocal && (url.startsWith("https://bopster.app/") || url.startsWith("https://www.bopster.app/"))) {
+                if (isLocal && url.startsWith("https://appassets.androidplatform.net/")) {
+                    bingoReady = true
+                    if (pendingSongJson.isNotBlank()) {
+                        bingo.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($pendingSongJson)", null)
+                        pendingSongJson = ""
+                    }
+                } else if (!isLocal && (url.startsWith("https://bopster.app/") || url.startsWith("https://www.bopster.app/"))) {
                     val js = assets.open("bridge-inject.js").bufferedReader().use { it.readText() }
                     evaluateJavascript(js, null)
+                    bopsterReady = true
+                    evaluateJavascript("window.__hbSetPlaylist && window.__hbSetPlaylist($currentPlaylistJson)", null)
                 }
             }
         }
