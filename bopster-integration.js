@@ -21,11 +21,15 @@
     const setup=$("setup"),p=setup?.querySelector(".panel:not(.hero)");
     if(p&&!$("hb-bopster-box")){
       const box=document.createElement("section");box.id="hb-bopster-box";box.className="category-card";box.style.marginTop="14px";
-      box.innerHTML='<h3>Bopster playlist és Live-kapcsolat</h3><p class="small muted">Importáld egyszer a Bopsterből exportált TXT-listát. A beépített Live-kapcsolat automatikusan kitölti a dal adatait.</p><div class="actions"><button type="button" class="secondary" id="hb-bopster-import">Bopster TXT importálása</button><input id="hb-bopster-file" type="file" accept=".txt,text/plain" hidden></div><p class="small muted" id="hb-bopster-status">Még nincs importált lista.</p>';
+      box.innerHTML='<h3>Bopster playlist és Live-kapcsolat</h3><p class="small muted">Importáld egyszer a Bopsterből exportált TXT-listát. A beépített Live-kapcsolat automatikusan kitölti a dal adatait.</p><div class="actions"><button type="button" class="secondary" id="hb-bopster-import">Bopster TXT importálása</button><button type="button" class="secondary" id="hb-bopster-play">Bopster lejátszás</button><button type="button" class="secondary" id="hb-bopster-next">Bopster következő dal</button><input id="hb-bopster-file" type="file" accept=".txt,text/plain" hidden></div><p class="small muted" id="hb-bopster-status">Még nincs importált lista.</p>';
       p.append(box);$("hb-bopster-import").onclick=()=>$("hb-bopster-file").click();
+      $("hb-bopster-play").onclick=()=>window.AndroidBingoBridge?.playBopsterSong?.();
+      $("hb-bopster-next").onclick=()=>window.AndroidBingoBridge?.nextBopsterSong?.();
       $("hb-bopster-file").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{songs=parse(await f.text());if(!songs.length)throw Error();localStorage.setItem(KEY,JSON.stringify(songs));post();status("Importálva: "+songs.length+" dal. A Live-kapcsolat aktív.");}catch(_){status("A TXT formátuma nem megfelelő. Elvárt: Előadó|Cím|Év|Spotify URL.")}e.target.value=""};
     }
     const reveal=$("revealPanel");
+    const nextButton=$("nextBtn");
+    if(nextButton&&!nextButton.dataset.hbBopsterHook){nextButton.dataset.hbBopsterHook="1";nextButton.addEventListener("click",()=>window.AndroidBingoBridge?.nextBopsterSong?.())}
     if(reveal&&!$("hb-bopster-status-reveal")){const wrap=document.createElement("div");wrap.id="hb-bopster-status-wrap";wrap.className="field";const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.id="hb-bopster-reveal-btn";btn.textContent="Bopster-kártya felfedése és adatátvétel";btn.onclick=()=>window.AndroidBingoBridge?.revealBopster?.();if(window.AndroidBingoBridge?.revealBopster)wrap.append(btn);const p=document.createElement("p");p.id="hb-bopster-status-reveal";p.className="small muted";p.textContent="A dal adatai automatikusan érkezhetnek a Bopster Live-ból.";wrap.append(p);reveal.insertBefore(wrap,reveal.firstChild)}
   }
   function init(){try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");songs=Array.isArray(x)?x:[]}catch(_){songs=[]}build();if(songs.length)status("Importálva: "+songs.length+" dal · készen áll a Live-kapcsolatra.");post()}
