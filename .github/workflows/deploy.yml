@@ -1,19 +1,15 @@
 name: Deploy Hitster Bingo to GitHub Pages
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: pages
   cancel-in-progress: true
-
 jobs:
   deploy:
     environment:
@@ -21,26 +17,26 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Rebuild application source archive
+      - uses: actions/checkout@v4
+      - name: Restore and enhance app
         run: |
           mkdir -p site
           cat _source/chunk-*.b64 | base64 --decode | tar -xz -C site
           cp manifest.webmanifest sw.js icon.svg .nojekyll site/
-      - name: Validate deployed files
+          cp bopster-integration.js bopster-integration.css site/
+          python3 android-wrapper/patch-pwa.py site
+      - name: Validate app
         run: |
           test -s site/index.html
           test -s site/app.js
           node --check site/app.js
+          node --check site/bopster-integration.js
           node --check site/sw.js
           node -e "JSON.parse(require('fs').readFileSync('site/manifest.webmanifest','utf8'))"
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - name: Deploy
