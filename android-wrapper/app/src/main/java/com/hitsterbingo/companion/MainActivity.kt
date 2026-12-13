@@ -38,6 +38,15 @@ class MainActivity : Activity() {
     private lateinit var assetLoader: WebViewAssetLoader
 
     inner class NativeBridge {
+        @JavascriptInterface fun requestBopsterReveal() {
+            runOnUiThread {
+                if (bopsterReady) {
+                    bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null)
+                } else {
+                    setStatus("A Bopster még töltődik. Próbáld újra pár másodperc múlva.")
+                }
+            }
+        }
         @JavascriptInterface fun onTrackFound(json: String) {
             runOnUiThread {
                 pendingSongJson = json
