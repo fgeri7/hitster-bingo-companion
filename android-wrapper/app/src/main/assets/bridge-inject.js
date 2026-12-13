@@ -11,38 +11,60 @@
     el.innerText, el.getAttribute("aria-label"), el.getAttribute("title"),
     el.getAttribute("data-testid")
   ].filter(Boolean).join(" ").trim().toLowerCase();
-  function findButton(patterns) {
-    return [...document.querySelectorAll("button,[role=button],a")]
-      .filter(visible)
-      .find(el => patterns.some(p => buttonText(el).includes(p)));
+  function clickTarget(el) {
+    const target = el.closest("button,[role=button],a,[tabindex]") || el;
+    target.scrollIntoView?.({block:"center",inline:"center"});
+    target.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerType:"touch"}));
+    target.dispatchEvent(new MouseEvent("mousedown",{bubbles:true}));
+    target.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,pointerType:"touch"}));
+    target.dispatchEvent(new MouseEvent("mouseup",{bubbles:true}));
+    target.click();
+    return target;
+  }
+  function clickableNodes() {
+    return [...document.querySelectorAll("button,[role=button],a,[tabindex],[onclick]")].filter(visible);
+  }
+  function findAction(patterns) {
+    return clickableNodes().find(el => {
+      const label = buttonText(el).replace(/\\s+/g," ").trim();
+      return patterns.some(p => p.test(label));
+    });
   }
   window.__hbPlayCurrentSong = () => {
-    // Prefer the actual media element. Never click generic "play" labels:
-    // Bopster also has stream/cast controls whose labels can contain that word.
+    const el = findAction([/^play song$/i,/^play$/i,/^start playback$/i,/^start playing$/i]);
+    if (el) {
+      clickTarget(el);
+      say("Bopster: a Play Song vezérlő aktiválva.");
+      return true;
+    }
     const media = [...document.querySelectorAll("audio,video")].filter(el => el.src || el.currentSrc);
-    if (media.length) {
-      const active = media.find(el => el.paused) || media[0];
+    const active = media.find(el => el.paused);
+    if (active) {
       try {
         const result = active.play();
-        if (result && typeof result.catch === "function") result.catch(() => say("A Bopster lejátszását a saját lejátszófelületén indítsd el."));
-        say("Lejátszás indítási kérés elküldve a Bopster médialejátszójának.");
+        if (result && typeof result.catch === "function") result.catch(() => say("A Bopster lejátszását a saját felületén kell elindítani."));
+        say("Lejátszási kérés elküldve.");
         return true;
       } catch (_) {}
     }
-    const el = [...document.querySelectorAll("button,[role=button]")].filter(visible).find(node => {
-      const label = buttonText(node).replace(/\s+/g, " ").trim();
-      return /^(play|play song|start playback|start playing)(\s|$)/i.test(label);
-    });
-    if (!el) { say("A Bopster saját lejátszás gombja nem érhető el innen. Nyisd meg a Zenét, és indítsd el ott."); return false; }
-    el.click(); say("Bopster: lejátszás indítva."); return true;
+    say("Nem találom a Bopster Play Song gombját. Ellenőrizd, hogy már betöltöttél-e egy dalt.");
+    return false;
   };
   window.__hbNextSong = () => {
-    const el = [...document.querySelectorAll("button,[role=button]")].filter(visible).find(node => {
-      const label = buttonText(node).replace(/\s+/g, " ").trim();
-      return /^(next song|next track|skip forward|következő)(\s|$)/i.test(label);
-    });
-    if (!el) { say("A Bopster következő dal vezérlője nem érhető el."); return false; }
-    el.click(); say("Bopster: következő dal betöltése."); return true;
+    const el = findAction([/^next song$/i,/^next track$/i,/^next$/i,/^skip(?: song| track)?$/i,/^következő(?: dal)?$/i]);
+    if (el) {
+      clickTarget(el);
+      say("Bopster: következő dal vezérlő aktiválva.");
+      return true;
+    }
+    const back = findAction([/^back to playlists$/i,/^playlists$/i,/^back$/i]);
+    if (back) {
+      say("A Bopster ezen a lejátszási nézeten nem kínál külön Következő gombot. Visszalépek a listához; ott választható a következő dal.");
+      clickTarget(back);
+      return false;
+    }
+    say("A Bopster nem kínál felismert Következő dal vezérlőt ezen a képernyőn.");
+    return false;
   };
 
   function readMetadata() {
