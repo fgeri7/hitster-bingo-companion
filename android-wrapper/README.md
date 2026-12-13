@@ -1,12 +1,23 @@
-# Hitster Bingo Android shell
+# Hitster Bingo Android app
 
-A single-screen Android WebView shell. Bopster Live runs as the top-level page; the complete Hitster Bingo PWA is embedded in a collapsible panel. The wrapper watches Bopster's visible Enhanced QR card and forwards matching track metadata to the Bingo game.
+The Android app is designed around one primary Hitster Bingo screen. Bopster Live runs as the music engine in a second WebView kept alive behind the game screen.
 
-## First launch
-1. Install the debug APK from the GitHub Actions artifact.
-2. Sign in to Bopster inside the app if prompted. Android WebView does not share Chrome's cookies.
-3. Open the Bingo panel and import the Bopster TXT playlist once. The PWA stores it locally and shares its metadata with the QR bridge.
-4. Use Bopster Live's YouTube Conversion mode. The wrapper attempts to read Enhanced QR payloads; standard QR URLs can be matched against the imported playlist.
+## Intended play flow
 
-## Limits
-Experimental, unofficial integration. No private Bopster endpoints or Spotify playback APIs are used. QR scanning depends on the QR data being present in a visible image/canvas/video and on Android WebView's BarcodeDetector support. A real-device test is still required; Bopster page changes may require bridge updates.
+1. Open **Zene** to switch to Bopster Live.
+2. In Bopster, choose a playlist. Use its digital playlist mode; scanning physical QR cards is not required.
+3. Switch back with **Játék**.
+4. Use the in-app **Lejátszás**, **Felfedés** and **Következő** controls during the round.
+5. When the song is revealed in Bopster, the integration attempts to read the visible artist, title and year and transfers them to the Bingo round.
+
+The physical Hitster Bingo boards/cards remain part of the tabletop game. Bopster supplies music playback; the companion manages the Bingo game.
+
+## Integration boundary
+
+Bopster's public guide documents playlist playback, Play Song, Reveal Song and next/previous song controls. It does not document a public integration API for third-party game controllers. The companion therefore controls the visible Bopster interface and reads the revealed card text. This is an experimental UI integration, not an official Bopster API integration, and may need adjustment if Bopster changes its interface.
+
+No Bopster QR scanning or imported TXT playlist is required by this workflow. The app does not use a private Bopster endpoint or Spotify playback API.
+
+## Build
+
+The GitHub Actions workflow **Android APK** restores the embedded PWA, validates the JavaScript bridge and builds a debug APK. A successful build verifies compilation and packaging only; playback and metadata handoff still require a real-device test.
