@@ -30,16 +30,16 @@
       } catch (_) {}
     }
     const el = [...document.querySelectorAll("button,[role=button]")].filter(visible).find(node => {
-      const label = buttonText(node).replace(/\\s+/g, " ").trim();
-      return /^(play|play song|start playback|start playing)(\\s|$)/i.test(label);
+      const label = buttonText(node).replace(/\s+/g, " ").trim();
+      return /^(play|play song|start playback|start playing)(\s|$)/i.test(label);
     });
     if (!el) { say("A Bopster saját lejátszás gombja nem érhető el innen. Nyisd meg a Zenét, és indítsd el ott."); return false; }
     el.click(); say("Bopster: lejátszás indítva."); return true;
   };
   window.__hbNextSong = () => {
     const el = [...document.querySelectorAll("button,[role=button]")].filter(visible).find(node => {
-      const label = buttonText(node).replace(/\\s+/g, " ").trim();
-      return /^(next song|next track|skip forward|következő)(\\s|$)/i.test(label);
+      const label = buttonText(node).replace(/\s+/g, " ").trim();
+      return /^(next song|next track|skip forward|következő)(\s|$)/i.test(label);
     });
     if (!el) { say("A Bopster következő dal vezérlője nem érhető el."); return false; }
     el.click(); say("Bopster: következő dal betöltése."); return true;
@@ -112,9 +112,7 @@
     say("Bopster: dal felfedése és adatátvétel…");
     return true;
   };
-  document.addEventListener("click", event => {
-    const el = event.target?.closest?.("button,[role=button]");
-    if (el && /reveal\s*song|reveal/i.test(buttonText(el))) captureReveal();
-  }, true);
-  say("Bopster-integráció aktív · válassz playlistet, QR-kód nem szükséges.");
+  // Only the host's explicit in-app action may reveal and transfer a card.
+  // Bopster's own automatic reveal/clicks must never submit the answer key early.
+  say("Bopster-integráció aktív · kártyaadat átvétele csak host jóváhagyásra.");
 })();
