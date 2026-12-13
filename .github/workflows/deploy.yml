@@ -25,6 +25,7 @@ jobs:
           cp manifest.webmanifest sw.js icon.svg .nojekyll site/
           cp bopster-integration.js bopster-integration.css site/
           python3 android-wrapper/patch-pwa.py site
+          python3 android-wrapper/patch-game.py site
           python3 android-wrapper/patch-bingo-selection.py site
       - name: Validate app
         run: |
