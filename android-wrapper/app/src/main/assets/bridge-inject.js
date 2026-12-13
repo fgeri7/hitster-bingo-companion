@@ -26,7 +26,7 @@
   }
   function findAction(patterns) {
     return clickableNodes().find(el => {
-      const label = buttonText(el).replace(/\\s+/g," ").trim();
+      const label = buttonText(el).replace(/\s+/g," ").trim();
       return patterns.some(p => p.test(label));
     });
   }
