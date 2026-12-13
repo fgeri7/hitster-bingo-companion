@@ -154,7 +154,7 @@ class MainActivity : Activity() {
         android.webkit.CookieManager.getInstance().setAcceptCookie(true)
         android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
         webChromeClient = object : WebChromeClient() {
-            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
                 filePathCallback?.onReceiveValue(null)
                 filePathCallback = callback
                 val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
@@ -162,7 +162,7 @@ class MainActivity : Activity() {
                     type = params.acceptTypes.firstOrNull { it.contains("/") } ?: "*/*"
                 }
                 return try {
-                    startActivityForResult(Intent.createChooser(intent, "Fájl kiválasztása"), 72)
+                    this@MainActivity.startActivityForResult(Intent.createChooser(intent, "Fájl kiválasztása"), 72)
                     true
                 } catch (_: Exception) {
                     filePathCallback = null
