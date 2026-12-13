@@ -5,6 +5,12 @@ root = Path(sys.argv[1])
 app_path = root / "app.js"
 html_path = root / "index.html"
 app = app_path.read_text(encoding="utf-8")
+reveal_binding = '$("revealBtn").onclick=endTimer;'
+native_reveal_binding = '$("revealBtn").onclick=()=>{endTimer();if(window.AndroidBingoBridge&&typeof window.AndroidBingoBridge.requestBopsterReveal==="function")window.AndroidBingoBridge.requestBopsterReveal()};'
+if native_reveal_binding not in app:
+    if reveal_binding not in app:
+        raise SystemExit("Cannot locate reveal button binding.")
+    app = app.replace(reveal_binding, native_reveal_binding, 1)
 html = html_path.read_text(encoding="utf-8")
 
 old_render = '''function renderAnswerList(){const list=$("answerList");list.innerHTML="";const indexes=mpRole?players.map((p,i)=>i).filter(i=>mpRole==="host"||players[i].id===mpPlayerId):players.map((p,i)=>i);indexes.forEach(i=>{const p=players[i],row=document.createElement("div");row.className="answer-row";const lab=document.createElement("label");lab.textContent=p.name;const inp=document.createElement("input");inp.placeholder="Válasz…";inp.autocomplete="off";inp.value=answers[i]||"";inp.disabled=phase!=="answer"||(mpRole==="client"&&p.id!==mpPlayerId);inp.addEventListener("input",()=>{answers[i]=inp.value});inp.addEventListener("change",()=>{if(mpRole==="client"){sendMpAction("answer",{playerId:mpPlayerId,value:inp.value});persist()}else persist()});row.append(lab,inp);list.append(row)});}'''
