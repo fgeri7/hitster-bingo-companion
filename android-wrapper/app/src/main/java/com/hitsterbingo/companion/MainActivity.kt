@@ -58,6 +58,11 @@ class MainActivity : Activity() {
         @JavascriptInterface fun onBridgeStatus(message: String) {
             runOnUiThread { updateStatus(message) }
         }
+        @JavascriptInterface fun revealBopster() {
+            runOnUiThread {
+                if (::bopster.isInitialized) bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null)
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
