@@ -44,7 +44,7 @@ class MainActivity : Activity() {
                 if (bingoReady) {
                     bingo.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($json)", null)
                     pendingSongJson = ""
-                    setStatus("Daladat átvéve · vissza a játékhoz")
+                    setStatus("Host által felfedett kártyaadatok átvéve · válaszok ellenőrizhetők")
                     showBingo()
                 }
             }
@@ -110,7 +110,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         controls.addView(actionButton("▶ Lejátszás") { bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) }, weightParams())
-        controls.addView(actionButton("Felfedés") { bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null) }, weightParams())
+        controls.addView(actionButton("Kör lezárása + felfedés") { bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null) }, weightParams())
         controls.addView(actionButton("Következő") { bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) }, weightParams())
         toolbar.addView(controls)
         val toolbarParams = FrameLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
