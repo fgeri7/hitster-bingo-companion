@@ -41,6 +41,7 @@ app = app.replace('$("answerList").querySelectorAll("input").forEach(x=>x.disabl
 app = app.replace('"A játékosok a saját eszközükről küldik be a válaszukat."',
                   '"A játékosok a saját eszközükről küldik be a válaszukat. Az idő lejárta után is válaszolhatnak, amíg a host le nem zárja a kört."')
 
+html = html.replace(".answer-row input{", ".answer-row input,.answer-row select{")
 html = html.replace("Válaszok lezárása és kártya felfedése", "Válaszok véglegesítése és kártya felfedése")
 html = html.replace("Az idő lejárta után a válaszok lezárulnak.", "Az idő lejárta után is válaszolhattok, amíg a házigazda le nem zárja a kört.")
 html = html.replace(
