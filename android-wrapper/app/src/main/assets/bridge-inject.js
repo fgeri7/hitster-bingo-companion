@@ -51,19 +51,13 @@
     return false;
   };
   window.__hbNextSong = () => {
-    const el = findAction([/\bnext song\b/i,/\bnext track\b/i,/^next$/i,/\bskip(?: song| track)?\b/i,/^következő(?: dal)?$/i]);
+    const el = findAction([/\bnext song\b/i,/\bnext track\b/i,/^next$/i,/^next card$/i,/^következő(?: dal)?$/i]);
     if (el) {
       clickTarget(el);
       say("Bopster: következő dal vezérlő aktiválva.");
       return true;
     }
-    const back = findAction([/back to playlists/i,/^playlists$/i,/^back$/i]);
-    if (back) {
-      clickTarget(back);
-      say("A Bopster nem ad külön következő-dal gombot ezen a nézeten; visszaléptem a playlist-választáshoz.");
-      return true;
-    }
-    say("A Bopster nem kínál felismert Következő dal vezérlőt ezen a képernyőn.");
+    say("Nem találom a Bopster valódi Következő dal gombját. Nem indítok helyette 15 másodperces előretekerést.");
     return false;
   };
 
@@ -127,7 +121,7 @@
     }, delay));
   }
   window.__hbRevealCurrentSong = () => {
-    const el = findAction([/reveal song/i,/^reveal$/i,/show answer/i,/show song/i,/felfed/i]);
+    const el = findAction([/reveal card/i,/reveal song/i,/^reveal$/i,/show answer/i,/show song/i,/show card/i,/felfed/i]);
     if (!el) { say("Nem találom a Bopster felfedés gombját. Nyisd meg a kiválasztott playlistet, és próbáld újra."); return false; }
     clickTarget(el);
     say("Bopster: dal felfedve, adatok keresése…");
