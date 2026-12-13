@@ -38,6 +38,47 @@
     window.AndroidBingoBridge?.onTrackFound?.(JSON.stringify({...song,source:"bopster-live"}));
     say("Dal felismerve: "+song.artist+" – "+song.title);
   }
+
+  function findButton(patterns){
+    return [...document.querySelectorAll("button,[role=button]")].find(el=>{
+      const text=(el.innerText||el.getAttribute("aria-label")||el.title||"").trim().toLowerCase();
+      return patterns.some(p=>text.includes(p));
+    });
+  }
+  window.__hbPlayCurrentSong=()=>{const el=findButton(["play song","play"]);if(!el){say("Nem találom a Bopster lejátszás gombját.");return false}el.click();say("Bopster lejátszás elindítva.");return true};
+  window.__hbNextSong=()=>{const el=findButton(["next song","next"]);if(!el){say("Nem találom a Bopster következő dal gombját.");return false}el.click();say("Bopster következő dal.");lastKey="";return true};
+  function scanRevealedSong(){
+    if(!playlist.length)return;
+    const visible=[...document.querySelectorAll("h1,h2,h3,p,span,div,button")]
+      .filter(el=>{const r=el.getBoundingClientRect(),st=getComputedStyle(el);return r.width>0&&r.height>0&&st.display!=="none"&&st.visibility!=="hidden"})
+      .map(el=>norm(el.innerText||el.textContent||""))
+      .filter(t=>t.length>3&&t.length<260);
+    let match=null;
+    for(const song of playlist){
+      const a=norm(song.artist),t=norm(song.title);
+      if(a&&t&&visible.some(x=>x.includes(a)&&x.includes(t))){match=song;break}
+    }
+    if(!match){
+      const body=norm(document.body?.innerText||"");
+      const found=playlist.filter(song=>body.includes(norm(song.artist))&&body.includes(norm(song.title)));
+      if(found.length===1)match=found[0];
+    }
+    if(match){send(JSON.stringify(match));say("Bopster-felfedésből átvett dal: "+match.artist+" – "+match.title)}
+    else say("A Bopster felfedte a kártyát, de a dal adatait nem sikerült beazonosítani.");
+  }
+  window.__hbRevealCurrentSong=()=>{
+    const el=findButton(["reveal song","reveal"]);
+    if(!el){say("Nem találom a Bopster Reveal Song gombját.");return false}
+    el.click();say("Bopster-kártya felfedése, daladatok átvétele…");
+    setTimeout(scanRevealedSong,450);setTimeout(scanRevealedSong,1100);return true;
+  };
+  document.addEventListener("click",event=>{
+    const el=event.target?.closest?.("button,[role=button]");
+    if(el&&/reveal\s*song|reveal/i.test((el.innerText||el.getAttribute("aria-label")||"").trim())){
+      setTimeout(scanRevealedSong,450);setTimeout(scanRevealedSong,1100);
+    }
+  },true);
+
   async function scan(){
     if(!detector||busy)return;busy=true;
     try{
