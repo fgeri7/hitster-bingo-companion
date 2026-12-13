@@ -21,6 +21,7 @@ jobs:
           cp bopster-integration.js bopster-integration.css pwa-source/
           python3 android-wrapper/patch-pwa.py pwa-source
           python3 android-wrapper/patch-game.py pwa-source
+          python3 android-wrapper/patch-bingo-selection.py pwa-source
           cp -a pwa-source/. android-wrapper/app/src/main/assets/companion/
       - uses: actions/upload-artifact@v4
         with:
