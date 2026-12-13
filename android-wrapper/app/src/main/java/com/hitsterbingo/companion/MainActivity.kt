@@ -59,9 +59,13 @@ class MainActivity : Activity() {
             runOnUiThread { updateStatus(message) }
         }
         @JavascriptInterface fun revealBopster() {
-            runOnUiThread {
-                if (::bopster.isInitialized) bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null)
-            }
+            runOnUiThread { if (::bopster.isInitialized) bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null) }
+        }
+        @JavascriptInterface fun nextBopsterSong() {
+            runOnUiThread { if (::bopster.isInitialized) bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) }
+        }
+        @JavascriptInterface fun playBopsterSong() {
+            runOnUiThread { if (::bopster.isInitialized) bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) }
         }
     }
 
