@@ -1,0 +1,23 @@
+// Add this match block inside:
+// match /databases/{database}/documents {
+// Keep your existing Hitster Tracker rules; do not replace the entire rules file.
+
+match /bingoRooms/{roomId} {
+  allow read: if request.auth != null;
+  allow create: if request.auth != null
+    && request.resource.data.app == 'hitster-bingo'
+    && request.resource.data.hostUid == request.auth.uid;
+  allow update, delete: if request.auth != null
+    && resource.data.hostUid == request.auth.uid;
+
+  match /actions/{actionId} {
+    allow create: if request.auth != null
+      && request.resource.data.authUid == request.auth.uid
+      && request.resource.data.processed == false;
+    // Submitted answers are private action documents: only the host may read them.
+    allow read: if request.auth != null
+      && get(/databases/$(database)/documents/bingoRooms/$(roomId)).data.hostUid == request.auth.uid;
+    allow update, delete: if request.auth != null
+      && get(/databases/$(database)/documents/bingoRooms/$(roomId)).data.hostUid == request.auth.uid;
+  }
+}
