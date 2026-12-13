@@ -24,9 +24,10 @@ Magyar nyelvű, mobilra optimalizált, offline-képes PWA társalkalmazás a Hit
 
 ## GitHub Pages publikálás
 1. A repository gyökerébe kerül a projekt teljes tartalma.
-2. A repository Settings → Pages részen válaszd a **GitHub Actions** lehetőséget forrásként.
-3. A `.github/workflows/deploy.yml` automatikusan publikálja a webalkalmazást minden `main` branch push után.
-4. A publikált cím jellemzően `https://FELHASZNALO.github.io/REPOSITORY/` alakú.
+2. Az Actions fülön indítsd el egyszer a **Deploy Hitster Bingo to GitHub Pages** workflow-t a **Run workflow** gombbal. A workflow megpróbálja automatikusan engedélyezni a GitHub Pages szolgáltatást.
+3. Ha a GitHub nem engedi az automatikus engedélyezést, a Settings → Pages részen válaszd a **GitHub Actions** lehetőséget forrásként, majd futtasd újra a workflow-t.
+4. A workflow a későbbi `main` branch pushok után automatikusan újrapublikálja az alkalmazást.
+5. A publikált cím jellemzően `https://FELHASZNALO.github.io/REPOSITORY/` alakú.
 
 ## Használat
 1. Nyisd meg a publikált HTTPS-webcímet.
