@@ -58,9 +58,14 @@
       finish();
       return true;
     }
-    const playButton = findAction([/\bplay song\b/i,/^play$/i,/start playback/i,/start playing/i]);
-    if (playButton) clickTarget(playButton);
-    say("Zene indítása… az időmérő csak a tényleges lejátszáskor indul.");
+    const playButton = findAction([/\\bplay song\\b/i,/^play$/i,/start playback/i,/start playing/i,/play music/i,/play track/i,/lejátszás/i,/indítás/i]);
+    if (playButton) {
+      const label = buttonText(playButton).replace(/\\s+/g," ").trim().slice(0,70);
+      say("Bopster indításvezérlő megtalálva: " + (label || "felirat nélküli gomb") + " · kattintás…");
+      clickTarget(playButton);
+    } else {
+      say("Nem találom a Bopster Play/Lejátszás gombját. Ellenőrzöm az aktív hangfolyamot…");
+    }
     poll = setInterval(() => {
       if (confirmed || attempt !== playbackAttempt) { clearInterval(poll); return; }
       checks++;
@@ -83,7 +88,10 @@
       if (checks >= 40) {
         clearInterval(poll);
         document.removeEventListener("playing", onPlaying, true);
-        if (!confirmed) say("A zene nem indult el, ezért az időmérőt sem indítottam el. Próbáld újra a gombbal.");
+        if (!confirmed) {
+          const mediaState = mediaElements().map(el => "paused="+el.paused+",ready="+el.readyState+",time="+Number(el.currentTime||0).toFixed(1)).join("; ");
+          say("Bopster diagnosztika: " + (playButton ? "Play gomb kattintva" : "Play gomb nem található") + "; médiaelemek=" + mediaElements().length + (mediaState ? "; " + mediaState : "; nincs hang/videó elem") + ". A zene nem indult el.");
+        }
       }
     }, 250);
     return true;
