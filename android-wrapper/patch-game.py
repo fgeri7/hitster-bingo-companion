@@ -97,15 +97,18 @@ native_playback_hook = '''
 if(new URLSearchParams(location.search).get("native")==="1"){
  document.documentElement.classList.add("native-mode");
  window.__hbStartTimerAfterPlayback=()=>{
-  if(mpRole==="client")return false;
-  // The host has already drawn the category; do not gate playback on the
-  // separate setup flag, which can be stale after WebView restoration.
-  if(!currentCat && phase==="idle")spin();
-  if(!currentCat)return false;
-  if(phase!=="ready" && phase!=="answer")phase="ready";
-  if(phase==="ready")startTimer();
+  const report=message=>{try{window.AndroidBingoBridge&&window.AndroidBingoBridge.onBridgeStatus(message)}catch(e){}};
+  if(mpRole==="client"){report("A zene elindult, de a host vezérli a kört.");return false;}
+  if(!started){report("A zene elindult, de a Bingo-játék még nincs elindítva.");return false;}
+  if(!currentCat){report("A zene elindult, de nincs kihúzott kategória. Húzzatok kategóriát, majd indítsátok újra a dalt.");return false;}
+  if(phase==="answer"&&timerId){renderAnswerList();show("game");report("Válaszlap aktív · az időmérő már fut.");return true;}
+  if(phase!=="ready")phase="ready";
+  try{startTimer()}catch(error){report("Időmérő hiba: "+String(error&&error.message||error));return false;}
+  if(phase==="answer")renderAnswerList();
   show("game");
-  return phase==="answer";
+  const active=!!timerId;
+  report(active?"Válaszlap aktív · az időmérő elindult.":"A játék készen áll, de az időmérő nem indult el (fázis: "+phase+").");
+  return active;
  };
 }
 '''
