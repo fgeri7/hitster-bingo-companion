@@ -58,9 +58,9 @@
       finish();
       return true;
     }
-    const playButton = findAction([/\\bplay song\\b/i,/^play$/i,/start playback/i,/start playing/i,/play music/i,/play track/i,/lejátszás/i,/indítás/i]);
+    const playButton = findAction([/\bplay song\\b/i,/^play$/i,/start playback/i,/start playing/i,/play music/i,/play track/i,/lejátszás/i,/indítás/i]);
     if (playButton) {
-      const label = buttonText(playButton).replace(/\\s+/g," ").trim().slice(0,70);
+      const label = buttonText(playButton).replace(/\s+/g," ").trim().slice(0,70);
       say("Bopster indításvezérlő megtalálva: " + (label || "felirat nélküli gomb") + " · kattintás…");
       clickTarget(playButton);
     } else {
