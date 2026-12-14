@@ -99,8 +99,13 @@ if(new URLSearchParams(location.search).get("native")==="1"){
  window.__hbStartTimerAfterPlayback=()=>{
   const report=message=>{try{window.AndroidBingoBridge&&window.AndroidBingoBridge.onBridgeStatus(message)}catch(e){}};
   if(mpRole==="client"){report("A zene elindult, de a host vezérli a kört.");return false;}
-  if(!started){report("A zene elindult, de a Bingo-játék még nincs elindítva.");return false;}
   if(!currentCat){report("A zene elindult, de nincs kihúzott kategória. Húzzatok kategóriát, majd indítsátok újra a dalt.");return false;}
+  // A restored game can have a valid board and drawn category while the
+  // legacy started flag is stale. The board + category are authoritative.
+  if(!started){
+   if(players.length&&boards.length){started=true;persist();}
+   else{report("A zene elindult, de nincs aktív bingótábla. Indíts új játékot.");return false;}
+  }
   if(phase==="answer"&&timerId){renderAnswerList();show("game");report("Válaszlap aktív · az időmérő már fut.");return true;}
   if(phase!=="ready")phase="ready";
   try{startTimer()}catch(error){report("Időmérő hiba: "+String(error&&error.message||error));return false;}
