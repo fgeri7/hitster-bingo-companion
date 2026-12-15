@@ -52,6 +52,7 @@
       confirmed = true;
       clearInterval(poll);
       document.removeEventListener("playing", onPlaying, true);
+      window.removeEventListener("message", onPlayerMessage, false);
       say("A zene elindult · indul a 25 másodperc!");
       window.AndroidBingoBridge?.onPlaybackStarted?.();
     };
@@ -60,7 +61,16 @@
       if (el && (el.tagName === "AUDIO" || el.tagName === "VIDEO") &&
           !el.paused && el.readyState >= 2) finish();
     };
+    const onPlayerMessage = event => {
+      if (!/youtube(-nocookie)?\.com|youtu\.be/i.test(String(event.origin||""))) return;
+      let data=event.data;
+      if(typeof data==="string"){try{data=JSON.parse(data)}catch(_){return}}
+      if(!data||typeof data!=="object")return;
+      if(data.event==="onStateChange"&&Number(data.info)===1)finish();
+      else if(data.event==="infoDelivery"&&data.info&&Number(data.info.playerState)===1)finish();
+    };
     document.addEventListener("playing", onPlaying, true);
+    window.addEventListener("message", onPlayerMessage, false);
     const alreadyPlaying = mediaElements().find(el => !el.paused && el.readyState >= 2);
     if (alreadyPlaying) {
       finish();
@@ -95,7 +105,8 @@
       if (checks >= 40) {
         clearInterval(poll);
         document.removeEventListener("playing", onPlaying, true);
-        if (!confirmed) say("A zene nem indult el, ezért az időmérőt sem indítottam el. Próbáld újra a gombbal.");
+        window.removeEventListener("message", onPlayerMessage, false);
+        if (!confirmed) say("A Bopster nem adott lejátszás-visszajelzést; ellenőrizd a kiválasztott playlistet és a lejátszó beállításait.");
       }
     }, 250);
     return true;
