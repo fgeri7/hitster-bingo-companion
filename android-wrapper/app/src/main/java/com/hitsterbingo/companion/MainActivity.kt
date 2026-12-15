@@ -32,6 +32,8 @@ class MainActivity : Activity() {
     private lateinit var modeButton: Button
     private var bopsterMode = false
     private var bopsterReady = false
+    private var documentStartBridgeInstalled = false
+    @Volatile private var playbackPending = false
     private var bingoReady = false
     private var pendingSongJson = ""
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -47,7 +49,15 @@ class MainActivity : Activity() {
                 }
             }
         }
+        @JavascriptInterface fun onPlaybackRequested() {
+            playbackPending = true
+        }
+        @JavascriptInterface fun onPlaybackFailed() {
+            playbackPending = false
+        }
         @JavascriptInterface fun onPlaybackStarted() {
+            if (!playbackPending) return
+            playbackPending = false
             runOnUiThread {
                 if (bingoReady) {
                     // Bring the Bingo screen forward as soon as the song really starts.
@@ -92,6 +102,29 @@ class MainActivity : Activity() {
         bopster = createWebView(false)
         bopster.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
         bingo.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
+        try {
+            val bridgeScript = assets.open("bridge-inject.js").bufferedReader().use { it.readText() }
+            if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                androidx.webkit.WebViewCompat.addDocumentStartJavaScript(
+                    bopster,
+                    bridgeScript,
+                    setOf(
+                        "https://bopster.app",
+                        "https://www.bopster.app",
+                        "https://*.bopster.app",
+                        "https://youtube.com",
+                        "https://www.youtube.com",
+                        "https://*.youtube.com",
+                        "https://youtube-nocookie.com",
+                        "https://www.youtube-nocookie.com",
+                        "https://*.youtube-nocookie.com"
+                    )
+                )
+                documentStartBridgeInstalled = true
+            }
+        } catch (_: Exception) {
+            documentStartBridgeInstalled = false
+        }
         root.addView(bopster, FrameLayout.LayoutParams(-1, -1))
         root.addView(bingo, FrameLayout.LayoutParams(-1, -1).apply { bottomMargin = dp(108) })
 
@@ -227,8 +260,10 @@ class MainActivity : Activity() {
                         pendingSongJson = ""
                     }
                 } else if (!isLocal && (url.startsWith("https://bopster.app/") || url.startsWith("https://www.bopster.app/"))) {
-                    val js = assets.open("bridge-inject.js").bufferedReader().use { it.readText() }
-                    evaluateJavascript(js, null)
+                    if (!documentStartBridgeInstalled) {
+                        val js = assets.open("bridge-inject.js").bufferedReader().use { it.readText() }
+                        evaluateJavascript(js, null)
+                    }
                     bopsterReady = true
                     setStatus("Bopster Live csatlakoztatva")
                 }
