@@ -97,22 +97,17 @@ native_playback_hook = '''
 if(new URLSearchParams(location.search).get("native")==="1"){
  document.documentElement.classList.add("native-mode");
  window.__hbStartTimerAfterPlayback=()=>{
-  const report=message=>{try{window.AndroidBingoBridge&&window.AndroidBingoBridge.onBridgeStatus(message)}catch(e){}};
+  const report=message=>{try{window.AndroidBingoBridge&&window.AndroidBingoBridge.onBridgeStatus(message)}catch(e){}}
   if(mpRole==="client"){report("A zene elindult, de a host vezérli a kört.");return false;}
-  if(!currentCat){report("A zene elindult, de nincs kihúzott kategória. Húzzatok kategóriát, majd indítsátok újra a dalt.");return false;}
-  // A restored game can have a valid board and drawn category while the
-  // legacy started flag is stale. The board + category are authoritative.
-  if(!started){
-   if(players.length&&boards.length){started=true;persist();}
-   else{report("A zene elindult, de nincs aktív bingótábla. Indíts új játékot.");return false;}
-  }
-  if(phase==="answer"&&timerId){renderAnswerList();show("game");report("Válaszlap aktív · az időmérő már fut.");return true;}
-  if(phase!=="ready")phase="ready";
+  if(!currentCat){report("A zene elindult, de nincs kihúzott kategória. Előbb sorsoljatok kategóriát.");return false;}
+  // The drawn category and timer phase are authoritative; do not gate on the legacy started flag.
+  if(phase==="answer"&&timerId){show("game");report("A válaszlap már aktív, az időmérő fut.");return true;}
+  clearInterval(timerId);timerId=null;
+  phase="ready";
   try{startTimer()}catch(error){report("Időmérő hiba: "+String(error&&error.message||error));return false;}
-  if(phase==="answer")renderAnswerList();
   show("game");
-  const active=!!timerId;
-  report(active?"Válaszlap aktív · az időmérő elindult.":"A játék készen áll, de az időmérő nem indult el (fázis: "+phase+").");
+  const active=phase==="answer"&&!!timerId;
+  report(active?"Válaszlap aktív · az időmérő elindult.":"Nem sikerült elindítani az időmérőt (fázis: "+phase+").");
   return active;
  };
 }
