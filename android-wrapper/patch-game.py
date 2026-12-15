@@ -126,6 +126,13 @@ else:
     if close_at < 0 or hook_at > close_at:
         raise SystemExit("Native playback hook is outside the game-state IIFE.")
 
+# Guard against the exact regression that previously prevented the timer:
+# the native hook must remain inside app.js's private state closure.
+hook_at = app.find('window.__hbStartTimerAfterPlayback=()=>{')
+close_at = app.rfind("\n})();")
+if hook_at < 0 or close_at < 0 or hook_at > close_at:
+    raise SystemExit("Native timer hook is not inside the game-state IIFE.")
+
 if ".native-mode #startTimerBtn" not in html:
     if "</style>" not in html:
         raise SystemExit("Cannot locate style closing tag for native timer button.")
