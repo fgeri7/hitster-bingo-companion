@@ -34,6 +34,7 @@ class MainActivity : Activity() {
     private var bopsterReady = false
     private var documentStartBridgeInstalled = false
     @Volatile private var playbackPending = false
+    private var playbackStartPending = false
     private var bingoReady = false
     private var pendingSongJson = ""
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -59,17 +60,8 @@ class MainActivity : Activity() {
             if (!playbackPending) return
             playbackPending = false
             runOnUiThread {
-                if (bingoReady) {
-                    // Bring the Bingo screen forward as soon as the song really starts.
-                    showBingo()
-                    bingo.evaluateJavascript("window.__hbStartTimerAfterPlayback && window.__hbStartTimerAfterPlayback()") { result ->
-                        if (result != "true") {
-                            setStatus("A zene elindult, de a játék még nincs elindítva. Indítsd el a játékot, majd próbáld újra.")
-                        } else {
-                            setStatus("A zene elindult · válaszlap és 25 mp-es időmérő aktív")
-                        }
-                    }
-                }
+                playbackStartPending = true
+                startPendingPlaybackIfReady()
             }
         }
         @JavascriptInterface fun onTrackFound(json: String) {
@@ -185,6 +177,22 @@ class MainActivity : Activity() {
 
     }
 
+    private fun startPendingPlaybackIfReady() {
+        if (!playbackStartPending || !bingoReady) return
+        playbackStartPending = false
+        // Bring the game forward before invoking the timer in its WebView.
+        showBingo()
+        bingo.evaluateJavascript(
+            "typeof window.__hbStartTimerAfterPlayback === 'function' ? window.__hbStartTimerAfterPlayback() : false"
+        ) { result ->
+            if (result != "true") {
+                setStatus("A zene elindult, de az időmérő nem indult el. Ellenőrizd, hogy van-e kisorsolt kategória.")
+            } else {
+                setStatus("A zene elindult · válaszlap és időmérő aktív")
+            }
+        }
+    }
+
     private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
         text = label
         textSize = 10f
@@ -255,6 +263,7 @@ class MainActivity : Activity() {
             override fun onPageFinished(view: WebView, url: String) {
                 if (isLocal && url.startsWith("https://fgeri7.github.io/hitster-bingo-companion/")) {
                     bingoReady = true
+                    if (playbackStartPending) startPendingPlaybackIfReady()
                     if (pendingSongJson.isNotBlank()) {
                         bingo.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($pendingSongJson)", null)
                         pendingSongJson = ""
