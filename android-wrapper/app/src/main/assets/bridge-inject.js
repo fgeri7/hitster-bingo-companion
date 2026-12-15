@@ -22,10 +22,18 @@
     return [...document.querySelectorAll("button,[role=button],a,[tabindex],[onclick]")].filter(visible);
   }
   function findAction(patterns) {
-    return clickableNodes().find(el => {
+    const clickable = clickableNodes().find(el => {
       const label = buttonText(el).replace(/\s+/g," ").trim();
       return patterns.some(p => p.test(label));
     });
+    if (clickable) return clickable;
+    // Bopster sometimes renders its player controls as delegated-click divs/spans
+    // rather than semantic buttons. Find the smallest visible exact-text node;
+    // click bubbles to the framework's delegated handler.
+    return [...document.querySelectorAll("body *")].filter(visible)
+      .map(el => ({el, label:(el.innerText || el.textContent || "").replace(/\s+/g," ").trim()}))
+      .filter(x => x.label && x.label.length <= 48 && patterns.some(p => p.test(x.label)))
+      .sort((a,b) => a.label.length-b.label.length || a.el.querySelectorAll("*").length-b.el.querySelectorAll("*").length)[0]?.el || null;
   }
   function mediaElements() {
     return [...document.querySelectorAll("audio,video")].filter(el =>
@@ -58,9 +66,13 @@
       finish();
       return true;
     }
-    const playButton = findAction([/\bplay song\b/i,/^play$/i,/start playback/i,/start playing/i]);
-    if (playButton) clickTarget(playButton);
-    say("Zene indítása… az időmérő csak a tényleges lejátszáskor indul.");
+    const playButton = findAction([/^play song$/i,/^play$/i,/start playback/i,/start playing/i,/^play now$/i]);
+    if (playButton) {
+      say("Bopster Play Song vezérlő aktiválása…");
+      clickTarget(playButton);
+    } else {
+      say("Nem találom a Play Song feliratot a Bopster oldalon; ellenőrizd, hogy a kiválasztott lista lejátszóképernyője van-e megnyitva.");
+    }
     poll = setInterval(() => {
       if (confirmed || attempt !== playbackAttempt) { clearInterval(poll); return; }
       checks++;
