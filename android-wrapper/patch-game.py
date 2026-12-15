@@ -113,7 +113,18 @@ if(new URLSearchParams(location.search).get("native")==="1"){
 }
 '''
 if 'window.__hbStartTimerAfterPlayback=()=>{' not in app:
-    app += "\n" + native_playback_hook
+    # app.js is wrapped in a strict-mode IIFE. Inject the hook before that
+    # closure so it can access the private game-state variables.
+    closure = "\\n})();"
+    close_at = app.rfind(closure)
+    if close_at < 0 or app[close_at + len(closure):].strip():
+        raise SystemExit("Cannot safely locate the final app.js IIFE boundary.")
+    app = app[:close_at] + "\\n" + native_playback_hook + app[close_at:]
+else:
+    hook_at = app.find('window.__hbStartTimerAfterPlayback=()=>{')
+    close_at = app.rfind("\\n})();")
+    if close_at < 0 or hook_at > close_at:
+        raise SystemExit("Native playback hook is outside the game-state IIFE.")
 
 if ".native-mode #startTimerBtn" not in html:
     if "</style>" not in html:
