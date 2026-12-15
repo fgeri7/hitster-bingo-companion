@@ -2,6 +2,30 @@
   "use strict";
   if (window.__hbBopsterBridge) return;
   window.__hbBopsterBridge = true;
+
+  // The actual music player is commonly a cross-origin YouTube iframe.
+  // Android injects this script at document start into both Bopster and YouTube
+  // frames, so the iframe can report its real HTMLMediaElement playback state
+  // through the JavaScript interface (which Android exposes to every frame).
+  if (window !== window.top) {
+    const reported = new WeakSet();
+    const reportPlaying = event => {
+      const media = event.target;
+      if (!media || !["AUDIO", "VIDEO"].includes(media.tagName)) return;
+      if (media.paused || media.readyState < 2 || reported.has(media)) return;
+      reported.add(media);
+      window.AndroidBingoBridge?.onPlaybackStarted?.();
+    };
+    const reportPaused = event => {
+      const media = event.target;
+      if (media && ["AUDIO", "VIDEO"].includes(media.tagName)) reported.delete(media);
+    };
+    document.addEventListener("playing", reportPlaying, true);
+    document.addEventListener("timeupdate", reportPlaying, true);
+    document.addEventListener("pause", reportPaused, true);
+    return;
+  }
+
   const say = message => window.AndroidBingoBridge?.onBridgeStatus?.(String(message));
   const visible = el => {
     const r = el.getBoundingClientRect(), st = getComputedStyle(el);
@@ -76,11 +100,15 @@
       finish();
       return true;
     }
+    // Tell the native side that the next confirmed media event belongs to
+    // this explicit Play press. The native side ignores unsolicited playback.
+    window.AndroidBingoBridge?.onPlaybackRequested?.();
     const playButton = findAction([/^play song$/i,/^play$/i,/start playback/i,/start playing/i,/^play now$/i]);
     if (playButton) {
       say("Bopster Play Song vezérlő aktiválása…");
       clickTarget(playButton);
     } else {
+      window.AndroidBingoBridge?.onPlaybackFailed?.();
       say("Nem találom a Play Song feliratot a Bopster oldalon; ellenőrizd, hogy a kiválasztott lista lejátszóképernyője van-e megnyitva.");
     }
     poll = setInterval(() => {
@@ -106,7 +134,10 @@
         clearInterval(poll);
         document.removeEventListener("playing", onPlaying, true);
         window.removeEventListener("message", onPlayerMessage, false);
-        if (!confirmed) say("A Bopster nem adott lejátszás-visszajelzést; ellenőrizd a kiválasztott playlistet és a lejátszó beállításait.");
+        if (!confirmed) {
+          window.AndroidBingoBridge?.onPlaybackFailed?.();
+          say("A Bopster nem adott lejátszás-visszajelzést; ellenőrizd a kiválasztott playlistet és a lejátszó beállításait.");
+        }
       }
     }, 250);
     return true;
