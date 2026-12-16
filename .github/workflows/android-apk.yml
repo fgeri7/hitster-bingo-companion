@@ -1,4 +1,4 @@
-name: Android APK # rebuilt after foolproof round-flow changes
+name: Android APK # stable signing key required for installable updates
 on:
   push:
     branches: [main]
@@ -14,6 +14,23 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Prepare persistent Android signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: hitster-bingo
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "::error::Set the ANDROID_KEYSTORE_BASE64 GitHub Actions secret." && exit 1)
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "::error::Set the ANDROID_KEYSTORE_PASSWORD GitHub Actions secret." && exit 1)
+          test -n "$ANDROID_KEY_PASSWORD" || (echo "::error::Set the ANDROID_KEY_PASSWORD GitHub Actions secret." && exit 1)
+          mkdir -p "$RUNNER_TEMP/android-signing"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-signing/hitster-bingo.jks"
+          keytool -list -keystore "$RUNNER_TEMP/android-signing/hitster-bingo.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/android-signing/hitster-bingo.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
       - name: Restore companion PWA
         run: |
           mkdir -p pwa-source android-wrapper/app/src/main/assets/companion
@@ -48,8 +65,8 @@ jobs:
           node test-foolproof.js android-wrapper/app/src/main/assets/companion
           node test-rules.js android-wrapper/app/src/main/assets/companion
           node test-native-flow.js
-      - name: Build debug APK
-        run: gradle -p android-wrapper :app:assembleDebug --no-daemon
+      - name: Build signed debug APK
+        run: gradle -p android-wrapper -PversionCode=${{ github.run_number }} -PversionName=0.2.${{ github.run_number }} :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: hitster-bingo-android-debug
