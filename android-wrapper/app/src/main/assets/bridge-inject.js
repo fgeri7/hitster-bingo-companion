@@ -23,7 +23,10 @@
       const resumed = !!previous && !previous.playing;
       const sourceChanged = !!previous && !!src && !!previous.src && src !== previous.src;
       const timeReset = !!previous && previous.currentTime - currentTime > 2;
-      if (firstPlayback || resumed || sourceChanged || timeReset) {
+      // Do not mistake the old track continuing to play for a new song.
+      if (sourceChanged || timeReset) {
+        window.AndroidBingoBridge?.onNextTrackConfirmed?.();
+      } else if (firstPlayback || resumed) {
         window.AndroidBingoBridge?.onPlaybackStarted?.();
       }
     };
@@ -43,6 +46,18 @@
     document.addEventListener("pause", reportPaused, true);
     return;
   }
+
+  // Keep the YouTube song identity current before a Next press.
+  window.__hbLastYoutubeVideoId = window.__hbLastYoutubeVideoId || "";
+  const trackIdentityListener = event => {
+    if (!/youtube(-nocookie)?\.com|youtu\.be/i.test(String(event.origin || ""))) return;
+    let data = event.data;
+    if (typeof data === "string") { try { data = JSON.parse(data); } catch (_) { return; } }
+    if (!data || data.event !== "infoDelivery" || !data.info) return;
+    const videoId = data.info.videoData?.video_id || data.info.videoData?.videoId || "";
+    if (videoId) window.__hbLastYoutubeVideoId = videoId;
+  };
+  window.addEventListener("message", trackIdentityListener, false);
 
   const say = message => window.AndroidBingoBridge?.onBridgeStatus?.(String(message));
   const visible = el => {
@@ -171,7 +186,7 @@
     const attempt = ++nextAttempt;
     let finished = false;
     let timeout = null;
-    let observedVideoId = window.__hbLastYoutubeVideoId || "";
+    const observedVideoId = window.__hbLastYoutubeVideoId || "";
     const onPlayerMessage = event => {
       if (!/youtube(-nocookie)?\.com|youtu\.be/i.test(String(event.origin || ""))) return;
       let data = event.data;
@@ -179,12 +194,8 @@
       if (!data || data.event !== "infoDelivery" || !data.info) return;
       const videoId = data.info.videoData?.video_id || data.info.videoData?.videoId || "";
       if (!videoId) return;
-      if (!observedVideoId) { observedVideoId = videoId; window.__hbLastYoutubeVideoId = videoId; return; }
-      if (videoId !== observedVideoId) {
-        observedVideoId = videoId;
-        window.__hbLastYoutubeVideoId = videoId;
-        finish();
-      }
+      window.__hbLastYoutubeVideoId = videoId;
+      if (observedVideoId && videoId !== observedVideoId) finish();
     };
     const finish = () => {
       if (finished || attempt !== nextAttempt) return;
@@ -192,7 +203,7 @@
       if (timeout !== null) clearTimeout(timeout);
       window.removeEventListener("message", onPlayerMessage, false);
       say("Az új Bopster-szám lejátszása elindult · indul az új kör időmérője.");
-      window.AndroidBingoBridge?.onPlaybackStarted?.();
+      window.AndroidBingoBridge?.onNextTrackConfirmed?.();
     };
     const fail = () => {
       if (finished || attempt !== nextAttempt) return;
@@ -205,9 +216,11 @@
     // Do not accept a generic YouTube "still playing" message here: the
     // previous track may already be in state=1. The iframe detector confirms
     // a real resume, source change, or currentTime reset on the media element.
-    window.AndroidBingoBridge?.onPlaybackRequested?.();
+    window.AndroidBingoBridge?.onNextTrackRequested?.();
     window.addEventListener("message", onPlayerMessage, false);
-    say("Bopster: következő szám indítása…");
+    say(observedVideoId
+      ? "Bopster: következő szám indítása, új dalazonosítóra várakozás…"
+      : "Bopster: következő szám indítása, lejátszásváltás ellenőrzése…");
     timeout = setTimeout(fail, 20000);
     clickTarget(el);
     return true;
