@@ -34,6 +34,7 @@ class MainActivity : Activity() {
     private var bopsterReady = false
     private var documentStartBridgeInstalled = false
     @Volatile private var playbackPending = false
+    @Volatile private var nextTrackPending = false
     private var playbackStartPending = false
     private var bingoReady = false
     private var pendingSongJson = ""
@@ -51,13 +52,28 @@ class MainActivity : Activity() {
             }
         }
         @JavascriptInterface fun onPlaybackRequested() {
+            nextTrackPending = false
             playbackPending = true
+        }
+        @JavascriptInterface fun onNextTrackRequested() {
+            playbackPending = true
+            nextTrackPending = true
         }
         @JavascriptInterface fun onPlaybackFailed() {
             playbackPending = false
+            nextTrackPending = false
         }
         @JavascriptInterface fun onPlaybackStarted() {
-            if (!playbackPending) return
+            if (!playbackPending || nextTrackPending) return
+            playbackPending = false
+            runOnUiThread {
+                playbackStartPending = true
+                startPendingPlaybackIfReady()
+            }
+        }
+        @JavascriptInterface fun onNextTrackConfirmed() {
+            if (!playbackPending || !nextTrackPending) return
+            nextTrackPending = false
             playbackPending = false
             runOnUiThread {
                 playbackStartPending = true
