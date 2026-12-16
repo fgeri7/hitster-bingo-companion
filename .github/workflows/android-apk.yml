@@ -23,7 +23,7 @@ jobs:
           python3 android-wrapper/patch-game.py pwa-source
           python3 android-wrapper/patch-bingo-selection.py pwa-source
           python3 android-wrapper/patch-foolproof.py pwa-source
-          python3 android-wrapper/patch-private-answers.py pwa-source
+          python3 android-wrapper/patch-private-answers-v2.py pwa-source
           python3 android-wrapper/patch-endtimer-guard.py pwa-source
           python3 android-wrapper/patch-native-reveal.py android-wrapper
           cp -a pwa-source/. android-wrapper/app/src/main/assets/companion/
@@ -39,7 +39,7 @@ jobs:
         run: |
           node --check android-wrapper/app/src/main/assets/bridge-inject.js
           node --check android-wrapper/app/src/main/assets/companion/bopster-integration.js
-          python3 -m py_compile android-wrapper/patch-pwa.py android-wrapper/patch-game.py android-wrapper/patch-bingo-selection.py android-wrapper/patch-foolproof.py android-wrapper/patch-private-answers.py android-wrapper/patch-endtimer-guard.py android-wrapper/patch-native-reveal.py
+          python3 -m py_compile android-wrapper/patch-pwa.py android-wrapper/patch-game.py android-wrapper/patch-bingo-selection.py android-wrapper/patch-foolproof.py android-wrapper/patch-private-answers-v2.py android-wrapper/patch-endtimer-guard.py android-wrapper/patch-native-reveal.py
           node --check android-wrapper/app/src/main/assets/companion/app.js
           node test-foolproof.js android-wrapper/app/src/main/assets/companion
           node test-rules.js android-wrapper/app/src/main/assets/companion
