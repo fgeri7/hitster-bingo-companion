@@ -111,7 +111,6 @@ old_play_gate='''window.__hbCanStartPlayback=()=>{
   return true;
  };'''
 new_play_gate='''window.__hbCanStartPlayback=()=>{
-  window.__hbNextTrackAuthorized=false;
   if(mpRole==="client"){reportNative("A zenelejátszást a host vezérli.");return false;}
   if(phase==="result"){reportNative("Ez a kör már lezárult. A következő számhoz a Következő gombot használd.");return false;}
   if(phase==="reveal"){reportNative("Előbb ellenőrizzétek és véglegesítsétek a kör eredményét.");return false;}
