@@ -40,7 +40,7 @@ assert.match(app, /Ez a kör már lezárult\. A következő számhoz a Következ
 assert.match(app, /if\(phase!=="result"\)\{reportNative\("Előbb zárjátok le a kört, majd készítsétek elő a következőt/);
 assert.match(app, /if\(!resultFinalized\)\{reportNative\("Előbb véglegesítsétek a kör eredményét/);
 assert.match(app, /window\.__hbShowNotice=message=>/);
-assert.match(app, /window\.alert=message=>window\.__hbShowNotice\(message\)/);
+assert.match(app, /window\.alert=message=>window\.__hbShowDialog\(message,false\)/);
 assert.match(app, /if\(i>=0&&phase==="result"&&\(!resultFinalized\|\|!Number\.isInteger\(pendingResults\[i\]&&pendingResults\[i\]\.cellIndex\)\)/);
 assert.match(app, /pendingResults\[i\]\.cellIndex=data\.cellIndex;applyPending\(\);renderPending\(\);renderResults\(\);boardHTML\(\);accepted=true;persist\(\)/);
 
