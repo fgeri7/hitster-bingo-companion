@@ -4,9 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Hitster Tracker</title>
-<link rel="manifest" href="manifest.json" />
-<link rel="icon" href="icon-192.png" />
-<link rel="apple-touch-icon" href="icon-180.png" />
+
+
+
 <meta name="theme-color" content="#121319" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2585,6 +2585,19 @@ function GlobalStyle() {
       }
     }, 300);
   });
+</script>
+<script>
+(function(){
+  function addModeSwitch(){
+    if(document.getElementById("unified-mode-switch")) return;
+    const b=document.createElement("button");
+    b.id="unified-mode-switch"; b.textContent="‹ Játékmódok";
+    Object.assign(b.style,{position:"fixed",top:"max(8px,env(safe-area-inset-top))",left:"8px",zIndex:"99999",padding:"9px 13px",border:"1px solid #ffffff33",borderRadius:"12px",background:"#202033",color:"#fff",fontWeight:"700",fontSize:"13px",boxShadow:"0 3px 14px #0008"});
+    b.addEventListener("click",()=>location.href="../?chooseMode=1");
+    document.body.appendChild(b);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",addModeSwitch); else addModeSwitch();
+})();
 </script>
 </body>
 </html>
