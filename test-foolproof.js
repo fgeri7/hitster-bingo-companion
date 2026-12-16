@@ -29,7 +29,7 @@ assert.ok(app.includes("r.bonusTargetIndex=bonus.value"));
 assert.match(app, /Pontos évszám: válassz ellenfelet/);
 assert.ok(app.includes('if(round>0){reportNative("A következő körben a korábbi szám nem indítható újra.'));
 assert.ok(app.includes('if(phase==="ready"&&round>0){'));
-assert.ok(app.includes('if(!window.__hbNextTrackAuthorized){show("game");report("A korábbi szám nem indítható újra.')));
+assert.ok(app.includes('if(!window.__hbNextTrackAuthorized){show("game");report("A korábbi szám nem indítható újra.'));
 assert.match(app, /function renderResults\(\)\{\$\("nextBtn"\)\.disabled=!resultFinalized\|\|hasMissingBoardSelections\(\);/);
 assert.ok(app.includes('let canChoose=phase==="result"&&!!(result&&result.ok)&&free&&(!resultFinalized||!Number.isInteger(result.cellIndex))'));
 assert.ok(app.includes("if(phase!==\"result\"||!board||!source||!result||!result.ok||!Number.isInteger(cellIndex)"));
