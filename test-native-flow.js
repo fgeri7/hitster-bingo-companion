@@ -16,10 +16,10 @@ assert.match(app, /if\(!resultFinalized\)\{reportNative\("Előbb véglegesítsé
 assert.match(app, /if\(hasMissingBoardSelections\(\)\)\{reportNative\("Minden helyes választ adó játékosnak/);
 assert.match(app, /function hasMissingBoardSelections\(\)/);
 assert.match(app, /window\.alert=message=>window\.__hbShowNotice\(message\)/);
-assert.match(bridge, /window\\.__hbNextSong = \\(\\) => \\{/);
+assert.ok(bridge.includes("window.__hbNextSong = () => {"));
 assert.match(bridge, /onPlaybackRequested/);
 assert.match(bridge, /onPlaybackStarted/);
 assert.match(bridge, /onPlaybackFailed/);
 assert.match(bridge, /const onPlayerMessage = event =>/);
-assert.match(bridge, /timeout = setTimeout\\(fail, 15000\\)/);
+assert.ok(bridge.includes("timeout = setTimeout(fail, 15000)"));
 console.log('PASS: native Play cannot replay a revealed track; Next requires finalized results and all Bingo claims');
