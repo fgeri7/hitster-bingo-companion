@@ -264,7 +264,9 @@ function HitsterTracker() {
       };
       if (!normalized.year && !normalized.title && !normalized.artist) return false;
       nativeSongRef.current = normalized;
-      if (phase === "reveal_entry" || phase === "starting_card") {
+      if (phase === "starting_card") {
+        setStartCardForm(normalized);
+      } else if (phase === "reveal_entry") {
         setRevealForm(normalized);
       }
       return true;
@@ -1849,7 +1851,7 @@ function Turntable({
   if (phase === "starting_card" && current) {
     headline = (
       <>
-        <strong style={{ color: "var(--pink)" }}>{current.name}</strong> — töltsd ki a kezdő kártyád adatait
+        <strong style={{ color: "var(--pink)" }}>{current.name}</strong> — indíts el egy számot, majd fedd fel a kezdő kártyádat
       </>
     );
   } else if (phase === "idle" && current) {
