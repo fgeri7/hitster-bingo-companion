@@ -34,6 +34,7 @@ assert.match(app, /if\(!resultFinalized\)\{reportNative\("Előbb véglegesítsé
 assert.match(app, /window\.__hbShowNotice=message=>/);
 assert.match(app, /window\.alert=message=>window\.__hbShowNotice\(message\)/);
 assert.match(app, /if\(i>=0&&phase==="result"&&\(!resultFinalized\|\|!Number\.isInteger\(pendingResults\[i\]&&pendingResults\[i\]\.cellIndex\)\)/);
+assert.match(app, /pendingResults\[i\]\.cellIndex=data\.cellIndex;applyPending\(\);renderResults\(\);boardHTML\(\);accepted=true;persist\(\)/);
 
 // Shared Firestore room documents must never contain private answer text or auth UIDs.
 assert.match(app, /players:players\.map\(\(\{authUid,\.\.\.p\}\)=>p\)/);
