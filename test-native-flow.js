@@ -13,6 +13,15 @@ assert.ok(preflightPatch.includes('else if (allowed != "false") setStatus("A Bin
 assert.ok(!preflightPatch.includes('else setStatus("Előbb fejezzétek be az aktuális kört a Bingóban.")'));
 assert.doesNotMatch(main, /actionButton\("Következő"\) \{ bopster\.evaluateJavascript/);
 assert.match(app, /window\.__hbCanStartPlayback=\(\)=>/);
+assert.match(app, /if\(round>0&&!window\.__hbNextTrackAuthorized\)/);
+const playGate = app.match(/window\.__hbCanStartPlayback=\(\)=>\{([\s\S]*?)\n \};/);
+assert.ok(playGate, 'native Play preflight must exist');
+assert.doesNotMatch(playGate[1], /__hbNextTrackAuthorized=false/, 'Play preflight must not erase the Next authorization');
+const gameplayPatch = fs.readFileSync(path.join(__dirname, 'android-wrapper/patch-gameplay-reliability.py'), 'utf8');
+assert.ok(gameplayPatch.includes('if(round>0&&!window.__hbNextTrackAuthorized)'));
+const roundPatch = fs.readFileSync(path.join(__dirname, 'android-wrapper/patch-round-safety.py'), 'utf8');
+assert.ok(!roundPatch.includes('new_timer_start='));
+assert.ok(!roundPatch.includes('window.__hbNextTrackAuthorized=false;\n  try{startTimer()}'));
 assert.match(app, /if\(phase==="result"\)\{reportNative\("Ez a kör már lezárult/);
 assert.match(app, /window\.__hbCanAdvanceNextTrack=\(\)=>/);
 assert.match(app, /if\(!resultFinalized\)\{reportNative\("Előbb véglegesítsétek a kör eredményét/);
