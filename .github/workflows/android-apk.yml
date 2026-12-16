@@ -29,7 +29,6 @@ jobs:
           python3 android-wrapper/patch-native-preflight.py pwa-source android-wrapper
           python3 android-wrapper/patch-round-safety.py pwa-source
           python3 android-wrapper/patch-gameplay-reliability.py pwa-source
-          python3 android-wrapper/patch-gameplay-reliability.py pwa-source
           cp -a pwa-source/. android-wrapper/app/src/main/assets/companion/
       - uses: actions/upload-artifact@v4
         with:
