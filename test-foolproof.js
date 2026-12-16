@@ -14,19 +14,25 @@ assert.match(app, /\$\("reopenBtn"\)\.hidden=mpRole==="client"\|\|!resultFinaliz
 assert.match(app, /resultFinalized=!!d\.resultFinalized/);
 assert.match(app, /\$\("finalizeBtn"\)\.disabled=resultFinalized/);
 assert.match(app, /resultFinalized,timerEndAt/);
-assert.match(app, /function next\(\)\{if\(mpRole==="client"\)return;if\(phase==="result"&&!resultFinalized\)/);
-assert.match(app, /if\(phase==="result"\)\{/);
+assert.match(app, /function next\(\)\{if\(mpRole==="client"\)return;if\(phase==="result"&&hasMissingBoardSelections\(\)\)/);
 assert.match(app, /const missing=hasMissingBoardSelections\(\)/);
-assert.match(app, /if\(!resultFinalized\)finalizeResult\(\);\s*next\(\);/);
 assert.match(app, /if\(phase==="idle"&&!currentCat\)spin\(\)/);
 assert.match(app, /if\(!currentCat\|\|phase!=="ready"\)/);
-assert.match(app, /const active=phase==="answer"/);
 assert.match(app, /round\+\+;answers=players\.map\(\(\)=>""\);resultFinalized=false/);
 assert.match(app, /roundCard=card;resultFinalized=false/);
 assert.match(app, /function endTimer\(\)\{if\(mpRole==="client"\|\|phase!=="answer"\)return;/);
-assert.match(app, /window\.__hbCanStartPlayback=/);
-assert.match(app, /window\.__hbCanAdvanceNextTrack=/);
-assert.match(app, /const hasMissingBoardSelections=\(\)=>/);
+assert.match(app, /function hasMissingBoardSelections\(\)/);
+assert.match(app, /let canChoose=phase==="result"&&result&&result\.ok&&free&&\(!resultFinalized\|\|!Number\.isInteger\(result\.cellIndex\)\)/);
+assert.match(app, /if\(phase!=="result"\|\|!result\|\|!result\.ok\|\|!cell\|\|cell\.cat!==catIndex\|\|cell\.marked\|\|\(resultFinalized&&Number\.isInteger\(result\.cellIndex\)\)\)return/);
+assert.match(app, /if\(phase==="result"&&hasMissingBoardSelections\(\)\)\{alert\(/);
+assert.match(app, /window\.__hbCanStartPlayback=\(\)=>/);
+assert.match(app, /window\.__hbCanAdvanceNextTrack=\(\)=>/);
+assert.match(app, /Ez a kör már lezárult\. A következő számhoz a Következő gombot használd/);
+assert.match(app, /if\(phase!=="result"\)\{reportNative\("Előbb zárjátok le és ellenőrizzétek az aktuális kört/);
+assert.match(app, /if\(!resultFinalized\)\{reportNative\("Előbb véglegesítsétek a kör eredményét/);
+assert.match(app, /window\.__hbShowNotice=message=>/);
+assert.match(app, /window\.alert=message=>window\.__hbShowNotice\(message\)/);
+assert.match(app, /if\(i>=0&&phase==="result"&&\(!resultFinalized\|\|!Number\.isInteger\(pendingResults\[i\]&&pendingResults\[i\]\.cellIndex\)\)/);
 
 // Shared Firestore room documents must never contain private answer text or auth UIDs.
 assert.match(app, /players:players\.map\(\(\{authUid,\.\.\.p\}\)=>p\)/);
@@ -35,4 +41,4 @@ assert.doesNotMatch(app, /function roomSnapshot\(\)\{[^}]*players,answers[,}]/);
 assert.match(app, /previousById=new Map/);
 assert.match(app, /pendingResults=\(d\.pendingResults\|\|\[\]\)\.map\(r=>/);
 assert.match(app, /if\(Array\.isArray\(localSave\.pendingResults\)\)pendingResults=localSave\.pendingResults/);
-console.log('PASS: round recovery, native playback preflight, phase guards, and private multiplayer state');
+console.log('PASS: post-finalization board selection, mandatory Bingo claims, no same-track replay, and private multiplayer state');
