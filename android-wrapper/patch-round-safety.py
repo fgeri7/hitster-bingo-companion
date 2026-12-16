@@ -178,7 +178,7 @@ checks=[
  'if(phase==="result"){reportNative("Ez a kör már lezárult.',
  'if(hasMissingBoardSelections()){reportNative("Minden helyes választ adó játékosnak',
  'window.__hbShowNotice=message=>',
- 'window.alert=message=>window.__hbShowNotice(message);',
+ 'window.alert=message=>window.__hbShowDialog(message,false);',
  'window.__hbNextTrackAuthorized=true;',
  'if(!window.__hbNextTrackAuthorized)'
 ]
