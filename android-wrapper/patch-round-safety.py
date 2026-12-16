@@ -78,28 +78,44 @@ if replacement not in app:
 # callback. Do not clear it while preparing the next round's Play action.
 
 # Replace browser alert() with an in-app notice (no browser-generated site header).
-if "window.__hbShowNotice=" not in app:
+# Replace browser alert/confirm popups with one consistently styled in-app dialog.
+if "window.__hbShowDialog=" not in app:
     marker='if(new URLSearchParams(location.search).get("native")==="1"){'
-    notice='''window.__hbShowNotice=message=>{
- let layer=document.getElementById("hbNoticeLayer");
+    notice='''window.__hbShowDialog=(message,confirmMode=false,onConfirm=null)=>{
+ let layer=document.getElementById("hbDialogLayer");
  if(!layer){
-  layer=document.createElement("div");layer.id="hbNoticeLayer";
-  layer.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0009;display:flex;align-items:center;justify-content:center;padding:24px";
-  const card=document.createElement("div");card.style.cssText="width:min(100%,420px);background:#20202b;color:#fff;border:1px solid #ffffff24;border-radius:18px;padding:22px;box-shadow:0 12px 40px #0008;font:inherit";
-  const body=document.createElement("div");body.id="hbNoticeText";body.style.cssText="font-size:16px;line-height:1.5;white-space:pre-wrap";
-  const actions=document.createElement("div");actions.style.cssText="display:flex;justify-content:flex-end;margin-top:20px";
-  const ok=document.createElement("button");ok.type="button";ok.textContent="Rendben";ok.style.cssText="border:0;border-radius:10px;padding:10px 20px;background:#a5d66b;color:#17220d;font-weight:700;font-size:15px";
-  ok.onclick=()=>{layer.remove()};
-  actions.append(ok);card.append(body,actions);layer.append(card);document.body.append(layer);
+  layer=document.createElement("div");layer.id="hbDialogLayer";
+  layer.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px";
+  const card=document.createElement("div");card.style.cssText="width:min(100%,420px);background:#20202b;color:#f7f5ff;border:1px solid #ffffff24;border-radius:18px;padding:0;box-shadow:0 12px 40px #0008;font:inherit;overflow:hidden";
+  const header=document.createElement("div");header.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #ffffff20;font-weight:850;font-size:15px;letter-spacing:.3px";
+  const title=document.createElement("span");title.textContent="HITSTER BINGO";
+  const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Bezárás");close.style.cssText="background:transparent;color:#a6a6b8;border:0;padding:0 4px;font-size:25px;line-height:1";
+  close.onclick=()=>layer.remove();header.append(title,close);
+  const body=document.createElement("div");body.id="hbDialogText";body.style.cssText="padding:20px 20px 4px;font-size:16px;line-height:1.5;white-space:pre-wrap";
+  const actions=document.createElement("div");actions.id="hbDialogActions";actions.style.cssText="display:flex;justify-content:flex-end;gap:9px;padding:18px 20px 20px";
+  card.append(header,body,actions);layer.append(card);document.body.append(layer);
  }
- document.getElementById("hbNoticeText").textContent=String(message||"");
+ const actions=document.getElementById("hbDialogActions");actions.innerHTML="";
+ document.getElementById("hbDialogText").textContent=String(message||"");
+ const makeButton=(label,primary,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText=primary?"border:0;border-radius:10px;padding:10px 20px;background:#b9ff5b;color:#171717;font-weight:800;font-size:15px":"border:1px solid #39394d;border-radius:10px;padding:10px 18px;background:#252536;color:#f7f5ff;font-weight:750;font-size:15px";b.onclick=fn;return b};
+ if(confirmMode)actions.append(makeButton("Mégse",false,()=>layer.remove()),makeButton("Igen",true,()=>{layer.remove();if(typeof onConfirm==="function")onConfirm()}));
+ else actions.append(makeButton("Rendben",true,()=>layer.remove()));
  layer.style.display="flex";
  layer.querySelector("button").focus();
 };
-window.alert=message=>window.__hbShowNotice(message);
+window.__hbShowNotice=message=>window.__hbShowDialog(message,false);
+window.alert=message=>window.__hbShowDialog(message,false);
+window.__hbShowConfirm=(message,onConfirm)=>window.__hbShowDialog(message,true,onConfirm);
 '''
-    if marker not in app: raise SystemExit("Cannot locate app initialization for custom notice")
+    if marker not in app: raise SystemExit("Cannot locate app initialization for custom dialog")
     app=app.replace(marker,notice+marker,1)
+
+# Use the same branded dialog for the new-game confirmation instead of a browser popup.
+old_confirm='$("newGameBtn").onclick=()=>{if(confirm("Biztosan új játékot indítasz? A jelenlegi parti lezárul.")){clearInterval(timerId);if(mpRole==="host")resetMultiplayerGame();else show("setup")}}'
+new_confirm='$("newGameBtn").onclick=()=>window.__hbShowConfirm("Biztosan új játékot indítasz? A jelenlegi parti lezárul.",()=>{clearInterval(timerId);if(mpRole==="host")resetMultiplayerGame();else show("setup")})'
+if new_confirm not in app:
+    if old_confirm not in app: raise SystemExit("Cannot locate new-game confirmation")
+    app=app.replace(old_confirm,new_confirm,1)
 
 # Native Play is only for a freshly prepared round; it can never replay a
 # revealed/current song. The dedicated Next-track button is required to advance.
