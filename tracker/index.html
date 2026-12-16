@@ -112,6 +112,19 @@
      "classic" JSX runtime, since the default "automatic" runtime injects an
      ES module import statement that breaks in a plain (non-module) script
      and silently leaves the page blank. -->
+<script>
+  // Native Android may deliver a Bopster reveal before React has mounted.
+  // Keep the latest song until the Timeline component registers its handler.
+  window.__hbPendingNativeSong = null;
+  window.__hbApplyNativeSong = function(song) {
+    if (typeof window.__hbTimelineApplyNativeSong === "function") {
+      return window.__hbTimelineApplyNativeSong(song);
+    }
+    window.__hbPendingNativeSong = song;
+    return !!song;
+  };
+</script>
+
 <script type="text/plain" id="hitster-source">
 // ---------- helpers ----------
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -255,7 +268,7 @@ function HitsterTracker() {
   // Shared Android/Bopster adapter: the native shell supplies the recognized song.
   // Keep it pending until the relevant Tracker entry form is opened.
   useEffect(() => {
-    window.__hbApplyNativeSong = (song) => {
+    window.__hbTimelineApplyNativeSong = (song) => {
       if (!song || typeof song !== "object") return false;
       const normalized = {
         year: String(song.year || song.releaseYear || ""),
@@ -265,13 +278,20 @@ function HitsterTracker() {
       if (!normalized.year && !normalized.title && !normalized.artist) return false;
       nativeSongRef.current = normalized;
       if (phase === "starting_card") {
-        setStartCardForm(normalized);
+        // startCardForm belongs to TimelineDeck, not this parent component.
+        // Send the metadata to that component instead of referencing its local setter.
+        window.dispatchEvent(new CustomEvent("hb-timeline-native-song", { detail: normalized }));
       } else if (phase === "reveal_entry") {
         setRevealForm(normalized);
       }
       return true;
     };
-    return () => { delete window.__hbApplyNativeSong; };
+    if (window.__hbPendingNativeSong) {
+      const pending = window.__hbPendingNativeSong;
+      window.__hbPendingNativeSong = null;
+      window.__hbTimelineApplyNativeSong(pending);
+    }
+    return () => { delete window.__hbTimelineApplyNativeSong; };
   }, [phase]);
 
   // ---- multiplayer (Cloud Firestore) ----
@@ -1834,6 +1854,19 @@ function Turntable({
   const revealYearValid = revealForm.year !== "" && Number.isFinite(parseInt(revealForm.year, 10));
   const buyer = redeemPlayerId ? players.find((p) => p.id === redeemPlayerId) : null;
   const [startCardForm, setStartCardForm] = useState({ year: "", title: "", artist: "" });
+  useEffect(() => {
+    const applyStartingCard = (event) => {
+      const song = event && event.detail;
+      if (!song || typeof song !== "object") return;
+      setStartCardForm({
+        year: String(song.year || ""),
+        title: String(song.title || ""),
+        artist: String(song.artist || "")
+      });
+    };
+    window.addEventListener("hb-timeline-native-song", applyStartingCard);
+    return () => window.removeEventListener("hb-timeline-native-song", applyStartingCard);
+  }, []);
   const startCardYearValid = startCardForm.year !== "" && Number.isFinite(parseInt(startCardForm.year, 10));
 
   // Who is entitled to fill in / confirm the reveal step right now (the rest can only watch).
