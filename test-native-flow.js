@@ -32,4 +32,13 @@ assert.match(bridge, /const lastMediaState = new WeakMap\(\)/);
 assert.match(bridge, /const timeReset = !!previous && previous\.currentTime - currentTime > 2/);
 assert.match(bridge, /const sourceChanged = !!previous && !!src && !!previous\.src && src !== previous\.src/);
 assert.ok(bridge.includes("timeout = setTimeout(fail, 20000)"));
+assert.match(bridge, /onNextTrackRequested/);
+assert.match(bridge, /onNextTrackConfirmed/);
+assert.match(bridge, /trackIdentityListener/);
+assert.ok(bridge.includes('window.addEventListener("message", trackIdentityListener, false)'));
+assert.match(bridge, /if \(sourceChanged \|\| timeReset\)/);
+assert.match(main, /nextTrackPending/);
+assert.match(main, /onNextTrackConfirmed\(\)/);
+assert.match(main, /if \(!playbackPending \|\| nextTrackPending\) return/);
+
 console.log('PASS: native Play cannot replay a revealed track; Next requires finalized results and all Bingo claims');
