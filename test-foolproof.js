@@ -30,7 +30,7 @@ assert.match(app, /Pontos évszám: válassz ellenfelet/);
 assert.ok(app.includes('if(round>0){reportNative("A következő körben a korábbi szám nem indítható újra.'));
 assert.match(app, /function renderResults\(\)\{\$\("nextBtn"\)\.disabled=!resultFinalized\|\|hasMissingBoardSelections\(\);/);
 assert.match(app, /let canChoose=phase==="result"&&result&&result\.ok&&free&&\(!resultFinalized\|\|!Number\.isInteger\(result\.cellIndex\)\)/);
-assert.match(app, /if\(phase!=="result"\|\|!result\|\|!result\.ok\|\|!cell\|\|cell\.cat!==catIndex\|\|cell\.marked\|\|\(resultFinalized&&Number\.isInteger\(result\.cellIndex\)\)\)return/);
+assert.ok(app.includes("if(phase!==\"result\"||!board||!source||!result||!result.ok||!Number.isInteger(cellIndex)"));
 assert.match(app, /if\(phase==="result"&&hasMissingBoardSelections\(\)\)\{alert\(/);
 assert.match(app, /window\.__hbCanStartPlayback=\(\)=>/);
 assert.match(app, /window\.__hbCanAdvanceNextTrack=\(\)=>/);
@@ -40,7 +40,7 @@ assert.match(app, /if\(!resultFinalized\)\{reportNative\("Előbb véglegesítsé
 assert.match(app, /window\.__hbShowNotice=message=>/);
 assert.match(app, /window\.alert=message=>window\.__hbShowNotice\(message\)/);
 assert.match(app, /if\(i>=0&&phase==="result"&&\(!resultFinalized\|\|!Number\.isInteger\(pendingResults\[i\]&&pendingResults\[i\]\.cellIndex\)\)/);
-assert.match(app, /pendingResults\[i\]\.cellIndex=data\.cellIndex;applyPending\(\);renderResults\(\);boardHTML\(\);accepted=true;persist\(\)/);
+assert.match(app, /pendingResults\[i\]\.cellIndex=data\.cellIndex;applyPending\(\);renderPending\(\);renderResults\(\);boardHTML\(\);accepted=true;persist\(\)/);
 
 // Shared Firestore room documents must never contain private answer text or auth UIDs.
 assert.match(app, /players:players\.map\(\(\{authUid,\.\.\.p\}\)=>p\)/);
