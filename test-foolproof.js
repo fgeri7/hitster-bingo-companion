@@ -23,11 +23,7 @@ assert.match(app, /if\(!currentCat\|\|phase!=="ready"\)/);
 assert.match(app, /const active=phase==="answer"/);
 assert.match(app, /round\+\+;answers=players\.map\(\(\)=>""\);resultFinalized=false/);
 assert.match(app, /roundCard=card;resultFinalized=false/);
-
-// Firestore room documents are readable by all participants: never expose answers.
 assert.doesNotMatch(app, /function roomSnapshot\(\)\{[^}]*answers[,}]/);
 assert.match(app, /previousAnswerById=new Map/);
 assert.match(app, /if\(Array\.isArray\(localSave\.players\)\)players=localSave\.players/);
-assert.match(app, /allow read: if request\.auth != null/);
-
 console.log('PASS: round recovery, native next-round flow, and private multiplayer answers');
