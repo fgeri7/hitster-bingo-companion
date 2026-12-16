@@ -24,7 +24,12 @@ assert.match(app, /const active=phase==="answer"/);
 assert.match(app, /round\+\+;answers=players\.map\(\(\)=>""\);resultFinalized=false/);
 assert.match(app, /roundCard=card;resultFinalized=false/);
 assert.match(app, /function endTimer\(\)\{if\(mpRole==="client"\|\|phase!=="answer"\)return;/);
-assert.doesNotMatch(app, /function roomSnapshot\(\)\{[^}]*answers[,}]/);
-assert.match(app, /previousAnswerById=new Map/);
-assert.match(app, /if\(Array\.isArray\(localSave\.players\)\)players=localSave\.players/);
-console.log('PASS: round recovery, native next-round flow, phase guards, and private multiplayer answers');
+
+// Shared Firestore room documents must never contain private answer text or auth UIDs.
+assert.match(app, /players:players\.map\(\(\{authUid,\.\.\.p\}\)=>p\)/);
+assert.match(app, /pendingResults:pendingResults\.map\(\(\{answer,\.\.\.r\}\)=>r\)/);
+assert.doesNotMatch(app, /function roomSnapshot\(\)\{[^}]*players,answers[,}]/);
+assert.match(app, /previousById=new Map/);
+assert.match(app, /pendingResults=\(d\.pendingResults\|\|\[\]\)\.map\(r=>/);
+assert.match(app, /if\(Array\.isArray\(localSave\.pendingResults\)\)pendingResults=localSave\.pendingResults/);
+console.log('PASS: round recovery, native next-round flow, phase guards, and private multiplayer state');
