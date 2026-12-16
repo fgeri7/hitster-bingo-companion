@@ -1,7 +1,9 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const app=fs.readFileSync(__dirname+"/app.js","utf8");
-const rules=fs.readFileSync(__dirname+"/firestore-bingo-rules.snippet","utf8");
+const path=require("node:path");
+const root=process.argv[2]||__dirname;
+const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
+const rules=fs.readFileSync(path.join(__dirname,"firestore-bingo-rules.snippet"),"utf8");
 function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function decade(y){return Math.floor(y/10)*10}
 function check(id,a,card){let year=Number(card.year);if(!String(a||"").trim())return false;switch(id){
