@@ -27,7 +27,7 @@ assert.match(app, /window\.__hbCanAdvanceNextTrack=\(\)=>/);
 assert.match(app, /if\(!resultFinalized\)\{reportNative\("Előbb véglegesítsétek a kör eredményét/);
 assert.match(app, /if\(hasMissingBoardSelections\(\)\)\{reportNative\("Minden helyes választ adó játékosnak/);
 assert.match(app, /function hasMissingBoardSelections\(\)/);
-assert.match(app, /window\.alert=message=>window\.__hbShowNotice\(message\)/);
+assert.match(app, /window\.alert=message=>window\.__hbShowDialog\(message,false\)/);
 assert.ok(bridge.includes("window.__hbNextSong = () => {"));
 assert.ok(bridge.includes(String.raw`/\bnext song\b/i`));
 assert.ok(bridge.includes(String.raw`/\bnext track\b/i`));
