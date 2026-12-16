@@ -1,4 +1,4 @@
-# Hitster Bingo Companion – v1.3
+# Hitster Bingo Companion – v1.4
 
 Magyar nyelvű, mobilra optimalizált, offline-képes PWA társalkalmazás a Hitster Bingo játékhoz. Bopster-kártyákkal is használható.
 
@@ -9,6 +9,7 @@ Magyar nyelvű, mobilra optimalizált, offline-képes PWA társalkalmazás a Hit
 - Válaszok játékosonkénti rögzítése és automatikus ellenőrzése.
 - A kör eredménye a véglegesítés után is visszanyitható: javíthatók a válaszok és pótolhatók a kihagyott Bingo-jelölések.
 - A kör lezárása után a következő kör a Bingo „Következő kör” gombjával vagy az Android Bopster „Következő” vezérlőjével is szabályosan indítható; az utóbbi automatikusan sorsol kategóriát és tiszta válaszlapot készít.
+- Az Android zeneindítási és következő szám vezérlői előzetesen ellenőrzik a Bingo állapotát: nem engedik elindítani vagy átugrani a számot, ha előbb még a kör válaszait vagy a kihagyott mezőket kell rendezni.
 - A játékállás automatikus mentése az eszköz böngészőjében.
 - Mentés exportálása és importálása JSON-fájllal, így készülékek között is átvihető.
 - Több eszközös szobajáték Firebase Anonymous Auth + Cloud Firestore használatával; 4 számjegyű szobakód, host által vezérelt körök, valós idejű állapotszinkronizálás.
