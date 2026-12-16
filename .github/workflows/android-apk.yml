@@ -1,4 +1,4 @@
-name: Android APK # rebuild with Android file picker # rebuilt after native panel refinement
+name: Android APK # rebuilt after foolproof round-flow changes
 on:
   push:
     branches: [main]
@@ -22,6 +22,7 @@ jobs:
           python3 android-wrapper/patch-pwa.py pwa-source
           python3 android-wrapper/patch-game.py pwa-source
           python3 android-wrapper/patch-bingo-selection.py pwa-source
+          python3 android-wrapper/patch-foolproof.py pwa-source
           cp -a pwa-source/. android-wrapper/app/src/main/assets/companion/
       - uses: actions/upload-artifact@v4
         with:
@@ -35,8 +36,9 @@ jobs:
         run: |
           node --check android-wrapper/app/src/main/assets/bridge-inject.js
           node --check android-wrapper/app/src/main/assets/companion/bopster-integration.js
-          python3 -m py_compile android-wrapper/patch-pwa.py android-wrapper/patch-game.py
+          python3 -m py_compile android-wrapper/patch-pwa.py android-wrapper/patch-game.py android-wrapper/patch-bingo-selection.py android-wrapper/patch-foolproof.py
           node --check android-wrapper/app/src/main/assets/companion/app.js
+          node test-foolproof.js android-wrapper/app/src/main/assets/companion
       - name: Build debug APK
         run: gradle -p android-wrapper :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
