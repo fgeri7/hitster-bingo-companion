@@ -1,4 +1,4 @@
-# Hitster Bingo Companion – v1.2
+# Hitster Bingo Companion – v1.3
 
 Magyar nyelvű, mobilra optimalizált, offline-képes PWA társalkalmazás a Hitster Bingo játékhoz. Bopster-kártyákkal is használható.
 
@@ -7,7 +7,8 @@ Magyar nyelvű, mobilra optimalizált, offline-képes PWA társalkalmazás a Hit
 - 2–10 játékos, játékosonként külön véletlen 5×5-ös bingótábla.
 - Véletlen kategóriasorsolás, 25 másodperces vagy állítható időzítő, illetve időkorlát nélküli mód.
 - Válaszok játékosonkénti rögzítése és automatikus ellenőrzése.
-- A kör eredményének kézi felülbírálása a véglegesítés előtt.
+- A kör eredménye a véglegesítés után is visszanyitható: javíthatók a válaszok és pótolhatók a kihagyott Bingo-jelölések.
+- A kör lezárása után a következő kör a Bingo „Következő kör” gombjával vagy az Android Bopster „Következő” vezérlőjével is szabályosan indítható; az utóbbi automatikusan sorsol kategóriát és tiszta válaszlapot készít.
 - A játékállás automatikus mentése az eszköz böngészőjében.
 - Mentés exportálása és importálása JSON-fájllal, így készülékek között is átvihető.
 - Több eszközös szobajáték Firebase Anonymous Auth + Cloud Firestore használatával; 4 számjegyű szobakód, host által vezérelt körök, valós idejű állapotszinkronizálás.
@@ -27,7 +28,7 @@ Magyar nyelvű, mobilra optimalizált, offline-képes PWA társalkalmazás a Hit
 Az alkalmazás automatikusan publikálódik a [GitHub Pages webhelyre](https://fgeri7.github.io/hitster-bingo-companion/).
 
 - A forráscsomag a `_source/` mappában tárolt, darabolt gzip/tar archívum.
-- A `.github/workflows/deploy.yml` minden `main` branch push után visszaállítja a fájlokat, ellenőrzi a JavaScriptet és a manifestet, majd publikálja a webalkalmazást.
+- A `.github/workflows/deploy.yml` minden `main` branch push után visszaállítja a fájlokat, lefuttatja a játékmenet- és adatvédelmi regressziós teszteket, ellenőrzi a JavaScriptet és a manifestet, majd publikálja a webalkalmazást.
 - A GitHub Pages forrása **GitHub Actions**.
 - A sikeres telepítést a repository **Actions** fülén a „Deploy Hitster Bingo to GitHub Pages” futás jelzi.
 
@@ -37,11 +38,13 @@ Az alkalmazás automatikusan publikálódik a [GitHub Pages webhelyre](https://f
 3. Több eszközös játékhoz a házigazda adja meg a nevét, hozza létre a szobát, majd ossza meg a négyjegyű kódot. A többiek a saját telefonjukon adják meg a nevüket és a kódot. A házigazda legalább két játékos csatlakozása után indíthatja a partit.
 4. A zenelejátszást a Bopster-kártya QR-kódjával indítsátok el.
 5. A DJ a kártyáról beírja az előadót, a címet és az évet. Az alkalmazás ellenőrzi a válaszokat.
-6. Ha a társaság eltérően ítél meg egy választ, a kör eredményénél a házigazda javíthatja a döntést, majd véglegesítheti az eredményt.
+6. Ha a társaság eltérően ítél meg egy választ, a házigazda a kör eredményénél javíthatja a döntést. A véglegesítés után az **Eredmény javítása / visszanyitása** gombbal ismét szerkeszthető a kör, például a kihagyott Bingo-mezők bejelöléséhez.
+7. A következő kör csak a véglegesített eredmény után indul. Androidon a Bopster **Következő** vezérlője is továbblépteti a Bingo-kört, kisorsolja a következő kategóriát és elindítja az időmérőt.
 
 ## Mentés és adatvédelem
 - Az egyeszközös mód mentése helyi böngészőtárhelyre történik.
-- A többeszközös szobák közös állapota a Firebase Firestore-ban tárolódik; a válaszokat a házigazda eszköze dolgozza fel, a beadott válaszok nem kerülnek bele a mindenki által olvasható szobaállapotba.
+- A többeszközös szobák közös állapota a Firebase Firestore-ban tárolódik. A szobadokumentum nem tartalmazza a játékosok válaszszövegét vagy Firebase-azonosítóit; a beadott válaszok privát műveleti dokumentumokon jutnak el a házigazdához, aki helyben dolgozza fel őket.
+- A résztvevő a saját válaszát és a saját eredményéhez szükséges adatokat látja; a házigazda kezeli a teljes válaszlistát.
 - A szobamenet ugyanazon az eszközön automatikusan visszaállítható, ha a böngésző megőrizte a Firebase anonim munkamenetet.
 - A böngésző tárhelyének törlése a helyi mentést is törölheti. Fontos parti előtt exportáljatok biztonsági másolatot.
 
@@ -49,6 +52,7 @@ Az alkalmazás automatikusan publikálódik a [GitHub Pages webhelyre](https://f
 - Az Android APK-ban a Bingo a főképernyő; a **Zene** gombbal lehet átváltani a Bopster Live-ra.
 - A Bopsterben playlistet kell választani; a fizikai kártyák QR-kódját nem kell beolvasni.
 - A **Lejátszás**, **Felfedés** és **Következő** vezérlők a Bingo képernyőről használhatók.
+- A **Kör lezárása + felfedés** vezérlő a Bingo időmérőjét is lezárja, mielőtt felfedi a Bopster-kártyát.
 - A felfedett Bopster-kártya látható szövegéből az alkalmazás megpróbálja átvenni az előadót, a címet és az évet. Ez kísérleti felületi integráció, nem hivatalos Bopster API, ezért valódi készüléken ellenőrizni kell.
 
 ## Korlátok
@@ -61,5 +65,6 @@ Az alkalmazás automatikusan publikálódik a [GitHub Pages webhelyre](https://f
 
 ## Fejlesztői ellenőrzés
 - `node --check app.js`
-- `node test-rules.js`
-
+- `node test-foolproof.js site`
+- `node test-rules.js site`
+- Android build: `node test-native-flow.js`
