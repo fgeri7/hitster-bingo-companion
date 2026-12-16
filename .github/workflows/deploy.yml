@@ -28,6 +28,7 @@ jobs:
           python3 android-wrapper/patch-game.py site
           python3 android-wrapper/patch-bingo-selection.py site
           python3 android-wrapper/patch-foolproof.py site
+          python3 android-wrapper/patch-private-answers.py site
       - name: Validate app
         run: |
           test -s site/index.html
@@ -36,6 +37,7 @@ jobs:
           node --check site/bopster-integration.js
           node --check site/sw.js
           node test-foolproof.js site
+          node test-rules.js site
           node -e "JSON.parse(require('fs').readFileSync('site/manifest.webmanifest','utf8'))"
       - uses: actions/configure-pages@v5
         with:
