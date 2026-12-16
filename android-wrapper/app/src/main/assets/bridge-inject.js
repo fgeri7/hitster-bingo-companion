@@ -142,15 +142,49 @@
     }, 250);
     return true;
   };
+  let nextAttempt = 0;
   window.__hbNextSong = () => {
     const el = findAction([/\bnext song\b/i,/\bnext track\b/i,/^next$/i,/^next card$/i,/^következő(?: dal)?$/i]);
-    if (el) {
-      clickTarget(el);
-      say("Bopster: következő dal vezérlő aktiválva.");
-      return true;
+    if (!el) {
+      say("Nem találom a Bopster valódi Következő dal gombját. Nem indítok helyette 15 másodperces előretekerést.");
+      window.AndroidBingoBridge?.onPlaybackFailed?.();
+      return false;
     }
-    say("Nem találom a Bopster valódi Következő dal gombját. Nem indítok helyette 15 másodperces előretekerést.");
-    return false;
+    const attempt = ++nextAttempt;
+    let finished = false;
+    let timeout = null;
+    const cleanup = () => {
+      window.removeEventListener("message", onPlayerMessage, false);
+      if (timeout !== null) clearTimeout(timeout);
+    };
+    const finish = () => {
+      if (finished || attempt !== nextAttempt) return;
+      finished = true;
+      cleanup();
+      say("Az új Bopster-szám lejátszása elindult · indul az új kör időmérője.");
+      window.AndroidBingoBridge?.onPlaybackStarted?.();
+    };
+    const fail = () => {
+      if (finished || attempt !== nextAttempt) return;
+      finished = true;
+      cleanup();
+      window.AndroidBingoBridge?.onPlaybackFailed?.();
+      say("A Bopster következő száma nem adott lejátszás-visszajelzést. Ellenőrizd a lejátszót, majd próbáld újra a Következő gombbal.");
+    };
+    const onPlayerMessage = event => {
+      if (!/youtube(-nocookie)?\.com|youtu\.be/i.test(String(event.origin||""))) return;
+      let data=event.data;
+      if(typeof data==="string"){try{data=JSON.parse(data)}catch(_){return}}
+      if(!data||typeof data!=="object")return;
+      if(data.event==="onStateChange"&&Number(data.info)===1)finish();
+      else if(data.event==="infoDelivery"&&data.info&&Number(data.info.playerState)===1)finish();
+    };
+    window.addEventListener("message", onPlayerMessage, false);
+    window.AndroidBingoBridge?.onPlaybackRequested?.();
+    say("Bopster: következő szám indítása…");
+    clickTarget(el);
+    timeout = setTimeout(fail, 15000);
+    return true;
   };
 
   function readMetadata() {
