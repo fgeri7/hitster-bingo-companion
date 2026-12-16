@@ -183,7 +183,7 @@ class MainActivity : Activity() {
             text = "Zene"
             textSize = 11f
             isAllCaps = false
-            setOnClickListener { if (bopsterMode) showBingo() else showBopster() }
+            setOnClickListener { if (bopsterMode) { if (activeGameMode == "timeline") showTimeline() else showBingo() } else showBopster() }
         }
         top.addView(brand, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)))
         top.addView(status, LinearLayout.LayoutParams(0, dp(42), 1f).apply { leftMargin = dp(10); rightMargin = dp(5) })
@@ -259,6 +259,7 @@ class MainActivity : Activity() {
         bingo.visibility = View.GONE
         tracker.visibility = View.GONE
         toolbar.getChildAt(1).visibility = View.GONE
+        toolbar.getChildAt(2).visibility = View.GONE
         modeButton.text = "Játék"
         setStatus("Válassz lejátszási listát a Bopsterben, majd térj vissza a játékhoz.")
     }
@@ -273,6 +274,7 @@ class MainActivity : Activity() {
         toolbar.bringToFront()
         toolbar.visibility = View.VISIBLE
         toolbar.getChildAt(1).visibility = View.VISIBLE
+        toolbar.getChildAt(2).visibility = View.VISIBLE
         modeButton.text = "Zene"
         toolbar.getChildAt(0).let { (it as LinearLayout).getChildAt(0) }.let { (it as TextView).text = "HITSTER · IDŐVONAL" }
         (toolbar.getChildAt(2) as LinearLayout).getChildAt(0).let { (it as Button).text = "▶ Dal indítása" }
