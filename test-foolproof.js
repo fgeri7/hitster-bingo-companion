@@ -27,7 +27,7 @@ assert.ok(app.includes("if(cell&&cell.cat===catIndex&&!cell.marked){cell.marked=
 assert.match(app, /bonusTargetIndex:null/);
 assert.ok(app.includes("r.bonusTargetIndex=bonus.value"));
 assert.match(app, /Pontos évszám: válassz ellenfelet/);
-assert.ok(app.includes('if(round>0){reportNative("A következő körben a korábbi szám nem indítható újra.'));
+assert.ok(app.includes('if(round>0&&!window.__hbNextTrackAuthorized){reportNative("A korábbi szám nem indítható újra.'));
 assert.ok(app.includes('if(phase==="ready"&&round>0){'));
 assert.ok(app.includes('if(!window.__hbNextTrackAuthorized){show("game");report("A korábbi szám nem indítható újra.'));
 assert.match(app, /function renderResults\(\)\{\$\("nextBtn"\)\.disabled=!resultFinalized\|\|hasMissingBoardSelections\(\);/);
