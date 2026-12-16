@@ -41,6 +41,13 @@ if new_reopen not in app:
     if old_reopen not in app: raise SystemExit("Cannot locate reopen-result renderer")
     app=app.replace(old_reopen,new_reopen,1)
 
+# Refresh the host's visible Next button when a remote player claims their square.
+old_remote_claim='pendingResults[i].cellIndex=data.cellIndex;applyPending();accepted=true;persist()'
+new_remote_claim='pendingResults[i].cellIndex=data.cellIndex;applyPending();renderResults();boardHTML();accepted=true;persist()'
+if new_remote_claim not in app:
+    if old_remote_claim not in app: raise SystemExit("Cannot locate remote Bingo claim update")
+    app=app.replace(old_remote_claim,new_remote_claim,1)
+
 # Shared, fail-closed check used by both the in-app and native Next controls.
 if "function hasMissingBoardSelections(){" not in app:
     marker='function selectBoardCell(boardIndex,cellIndex){'
