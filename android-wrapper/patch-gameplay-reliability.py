@@ -109,13 +109,13 @@ if new not in app:
 old_gate='''if(phase!=="ready"||!currentCat){reportNative("Előbb sorsoljatok kategóriát az új körhöz.");return false;}
   return true;'''
 new_gate='''if(phase!=="ready"||!currentCat){reportNative("Előbb sorsoljatok kategóriát az új körhöz.");return false;}
-  if(round>0){reportNative("A következő körben a korábbi szám nem indítható újra. A Bopster Következő gombjával lépjetek a következő számra.");return false;}
+  if(round>0&&!window.__hbNextTrackAuthorized){reportNative("A korábbi szám nem indítható újra. Előbb a Következő gombbal kell továbblépni a Bopsterben.");return false;}
   return true;'''
 if new_gate not in app:
     if old_gate not in app: raise SystemExit("Cannot locate native Play round gate")
     app=app.replace(old_gate,new_gate,1)
 
-required=['function selectBoardCell(boardIndex,cellIndex){','const board=boards[boardIndex],source=preRoundBoards&&preRoundBoards[boardIndex];','if(cell&&cell.cat===catIndex&&!cell.marked){cell.marked=true;','r.bonusTargetIndex=bonus.value===""?null:Number(bonus.value)','if(round>0){reportNative("A következő körben a korábbi szám nem indítható újra.']
+required=['function selectBoardCell(boardIndex,cellIndex){','const board=boards[boardIndex],source=preRoundBoards&&preRoundBoards[boardIndex];','if(cell&&cell.cat===catIndex&&!cell.marked){cell.marked=true;','r.bonusTargetIndex=bonus.value===""?null:Number(bonus.value)','if(round>0&&!window.__hbNextTrackAuthorized){reportNative("A korábbi szám nem indítható újra.']
 for marker in required:
     if marker not in app: raise SystemExit("Reliability patch validation failed: "+marker)
 ap.write_text(app,encoding="utf-8")
