@@ -109,7 +109,8 @@ old_next_gate='''window.__hbCanAdvanceNextTrack=()=>{
  };'''
 new_next_gate='''window.__hbCanAdvanceNextTrack=()=>{
   if(mpRole==="client"){reportNative("A következő számot a host indítja.");return false;}
-  if(phase!=="result"){reportNative("Előbb zárjátok le és ellenőrizzétek az aktuális kört.");return false;}
+  if(phase==="ready"&&currentCat){window.__hbNextTrackAuthorized=true;return true;}
+  if(phase!=="result"){reportNative("Előbb zárjátok le a kört, majd készítsétek elő a következőt.");return false;}
   if(!resultFinalized){reportNative("Előbb véglegesítsétek a kör eredményét.");return false;}
   if(hasMissingBoardSelections()){reportNative("Minden helyes választ adó játékosnak ki kell választania a saját tábláján a megnyert mezőt.");return false;}
   if(boards.some(b=>b.winner)){reportNative("A játék véget ért. Új játékot kell indítani.");return false;}
