@@ -625,12 +625,17 @@ function HitsterTracker() {
   // Called once per player, right as the game begins, to seed their timeline with a known
   // starting card (no guessing involved - this is just "place your first card face up").
   function submitStartingCard(form) {
-    const source = form || nativeSongRef.current || {};
+    const source = {
+      year: (form && form.year) || (nativeSongRef.current && nativeSongRef.current.year) || "",
+      title: (form && form.title) || (nativeSongRef.current && nativeSongRef.current.title) || "",
+      artist: (form && form.artist) || (nativeSongRef.current && nativeSongRef.current.artist) || ""
+    };
     const year = parseInt(source.year, 10);
     if (!Number.isFinite(year)) return;
     const title = (source.title || "").trim() || "Kezdő szám";
     const artist = (source.artist || "").trim() || "—";
     const card = { id: uid(), year, title, artist };
+    nativeSongRef.current = null;
     setPlayers((ps) => ps.map((p, i) => (i === turnIndex ? { ...p, timeline: [card] } : p)));
     if (turnIndex + 1 < players.length) {
       setTurnIndex((ti) => ti + 1);
