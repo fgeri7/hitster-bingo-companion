@@ -29,6 +29,7 @@ jobs:
           python3 android-wrapper/patch-bingo-selection.py site
           python3 android-wrapper/patch-foolproof.py site
           python3 android-wrapper/patch-private-answers.py site
+          python3 android-wrapper/patch-endtimer-guard.py site
       - name: Validate app
         run: |
           test -s site/index.html
