@@ -49,6 +49,8 @@
 
   // Keep the YouTube song identity current before a Next press.
   window.__hbLastYoutubeVideoId = window.__hbLastYoutubeVideoId || "";
+  window.__hbLastYoutubePlayerState = Number.isInteger(window.__hbLastYoutubePlayerState)
+    ? window.__hbLastYoutubePlayerState : null;
   const trackIdentityListener = event => {
     if (!/youtube(-nocookie)?\.com|youtu\.be/i.test(String(event.origin || ""))) return;
     let data = event.data;
@@ -56,6 +58,8 @@
     if (!data || data.event !== "infoDelivery" || !data.info) return;
     const videoId = data.info.videoData?.video_id || data.info.videoData?.videoId || "";
     if (videoId) window.__hbLastYoutubeVideoId = videoId;
+    const playerState = Number(data.info.playerState);
+    if (Number.isInteger(playerState)) window.__hbLastYoutubePlayerState = playerState;
   };
   window.addEventListener("message", trackIdentityListener, false);
 
@@ -187,15 +191,27 @@
     let finished = false;
     let timeout = null;
     const observedVideoId = window.__hbLastYoutubeVideoId || "";
+    const observedPlayerState = window.__hbLastYoutubePlayerState;
+    // Some Bopster playlists reuse a player/video identity. In that case the
+    // YouTube player can signal a genuine track transition as playing ->
+    // buffering/paused -> playing without changing video_id.
+    let sawPlaybackInterruption = observedPlayerState !== 1;
     const onPlayerMessage = event => {
       if (!/youtube(-nocookie)?\.com|youtu\.be/i.test(String(event.origin || ""))) return;
       let data = event.data;
       if (typeof data === "string") { try { data = JSON.parse(data); } catch (_) { return; } }
       if (!data || data.event !== "infoDelivery" || !data.info) return;
       const videoId = data.info.videoData?.video_id || data.info.videoData?.videoId || "";
-      if (!videoId) return;
-      window.__hbLastYoutubeVideoId = videoId;
-      if (observedVideoId && videoId !== observedVideoId) finish();
+      if (videoId) {
+        window.__hbLastYoutubeVideoId = videoId;
+        if (observedVideoId && videoId !== observedVideoId) { finish(); return; }
+      }
+      const playerState = Number(data.info.playerState);
+      if (Number.isInteger(playerState)) {
+        window.__hbLastYoutubePlayerState = playerState;
+        if (playerState !== 1) sawPlaybackInterruption = true;
+        else if (sawPlaybackInterruption) finish();
+      }
     };
     const finish = () => {
       if (finished || attempt !== nextAttempt) return;
