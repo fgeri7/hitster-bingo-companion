@@ -27,6 +27,9 @@ class MainActivity : Activity() {
     private lateinit var root: FrameLayout
     private lateinit var bopster: WebView
     private lateinit var bingo: WebView
+    private lateinit var tracker: WebView
+    private lateinit var gameModeBar: LinearLayout
+    private var activeGameMode = "bingo" // bingo | timeline
     private lateinit var toolbar: LinearLayout
     private lateinit var status: TextView
     private lateinit var modeButton: Button
@@ -37,6 +40,7 @@ class MainActivity : Activity() {
     @Volatile private var nextTrackPending = false
     private var playbackStartPending = false
     private var bingoReady = false
+    private var trackerReady = false
     private var pendingSongJson = ""
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var assetLoader: WebViewAssetLoader
@@ -83,7 +87,12 @@ class MainActivity : Activity() {
         @JavascriptInterface fun onTrackFound(json: String) {
             runOnUiThread {
                 pendingSongJson = json
-                if (bingoReady) {
+                if (activeGameMode == "timeline" && trackerReady) {
+                    tracker.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($json)", null)
+                    pendingSongJson = ""
+                    setStatus("A Bopster száma átkerült az idővonalas játékba")
+                    showTimeline()
+                } else if (activeGameMode == "bingo" && bingoReady) {
                     bingo.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($json)", null)
                     pendingSongJson = ""
                     setStatus("Host által felfedett kártyaadatok átvéve · válaszok ellenőrizhetők")
@@ -112,8 +121,10 @@ class MainActivity : Activity() {
             alpha = 1f
         }
         bopster = createWebView(false)
+        tracker = createWebView(true)
         bopster.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
         bingo.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
+        tracker.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
         try {
             val bridgeScript = assets.open("bridge-inject.js").bufferedReader().use { it.readText() }
             if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
@@ -140,7 +151,9 @@ class MainActivity : Activity() {
         root.addView(bopster, FrameLayout.LayoutParams(-1, -1))
         // Bopster stays loaded and controllable for audio, but must not render behind the game.
         bopster.visibility = View.INVISIBLE
-        root.addView(bingo, FrameLayout.LayoutParams(-1, -1).apply { bottomMargin = dp(108) })
+        root.addView(bingo, FrameLayout.LayoutParams(-1, -1).apply { bottomMargin = dp(156) })
+        root.addView(tracker, FrameLayout.LayoutParams(-1, -1).apply { bottomMargin = dp(156) })
+        tracker.visibility = View.GONE
 
         toolbar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -153,7 +166,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val brand = TextView(this).apply {
-            text = "HITSTER BINGO"
+            text = "HITSTER"
             setTextColor(Color.WHITE)
             textSize = 12f
             setTypeface(null, android.graphics.Typeface.BOLD)
@@ -170,19 +183,26 @@ class MainActivity : Activity() {
             text = "Zene"
             textSize = 11f
             isAllCaps = false
-            setOnClickListener { if (bopsterMode) showBingo() else showBopster() }
+            setOnClickListener { if (bopsterMode) { if (activeGameMode == "timeline") showTimeline() else showBingo() } else showBopster() }
         }
         top.addView(brand, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)))
         top.addView(status, LinearLayout.LayoutParams(0, dp(42), 1f).apply { leftMargin = dp(10); rightMargin = dp(5) })
         top.addView(modeButton, LinearLayout.LayoutParams(dp(82), dp(42)))
         toolbar.addView(top)
+        gameModeBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        gameModeBar.addView(actionButton("Bingo") { showBingo() }, weightParams())
+        gameModeBar.addView(actionButton("Idővonal") { showTimeline() }, weightParams())
+        toolbar.addView(gameModeBar)
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        controls.addView(actionButton("▶ Dal + időmérő") { bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) }, weightParams())
-        controls.addView(actionButton("Kör lezárása + felfedés") { bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null) }, weightParams())
-        controls.addView(actionButton("Következő") { bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) }, weightParams())
+        controls.addView(actionButton("▶ Dal indítása") { if (activeGameMode == "timeline") bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) else if (bingoReady) bingo.evaluateJavascript("window.__hbCanStartPlayback ? window.__hbCanStartPlayback() : true") { allowed -> if (allowed == "true") bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) else if (allowed != "false") setStatus("A Bingo ellenőrzése nem adott választ (" + allowed + "). Próbáld újra a játék képernyőjén.") } else setStatus("A játék még töltődik. Próbáld újra pár másodperc múlva.") }, weightParams())
+        controls.addView(actionButton("Dal felfedése") { if (activeGameMode == "timeline") { if (bopsterReady) bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null) else setStatus("A Bopster még töltődik. Próbáld újra pár másodperc múlva.") } else if (bingoReady) bingo.evaluateJavascript("document.getElementById('revealBtn')?.click()", null) else setStatus("A játék még töltődik. Próbáld újra pár másodperc múlva.") }, weightParams())
+        controls.addView(actionButton("Következő") { if (activeGameMode == "timeline") bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) else if (bingoReady) bingo.evaluateJavascript("window.__hbCanAdvanceNextTrack ? window.__hbCanAdvanceNextTrack() : true") { allowed -> if (allowed == "true") bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) else if (allowed != "false") setStatus("A Bingo ellenőrzése nem adott választ (" + allowed + "). Próbáld újra a játék képernyőjén.") } else setStatus("A játék még töltődik. Próbáld újra pár másodperc múlva.") }, weightParams())
         toolbar.addView(controls)
         val toolbarParams = FrameLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         root.addView(toolbar, toolbarParams)
@@ -195,14 +215,21 @@ class MainActivity : Activity() {
 
         // The game UI is served from GitHub Pages so fixes can ship without reinstalling the APK.
         bingo.loadUrl("https://fgeri7.github.io/hitster-bingo-companion/?embed=1&native=1")
+        tracker.loadUrl("https://appassets.androidplatform.net/assets/companion/tracker/index.html")
         bopster.loadUrl("https://bopster.app/en/live")
 
     }
 
     private fun startPendingPlaybackIfReady() {
-        if (!playbackStartPending || !bingoReady) return
+        if (!playbackStartPending) return
+        if (activeGameMode == "timeline") {
+            playbackStartPending = false
+            showTimeline()
+            setStatus("A zene elindult · idővonalas mód")
+            return
+        }
+        if (!bingoReady) return
         playbackStartPending = false
-        // Bring the game forward before invoking the timer in its WebView.
         showBingo()
         bingo.evaluateJavascript(
             "typeof window.__hbStartTimerAfterPlayback === 'function' ? window.__hbStartTimerAfterPlayback() : false"
@@ -230,22 +257,47 @@ class MainActivity : Activity() {
         bopsterMode = true
         bopster.visibility = View.VISIBLE
         bingo.visibility = View.GONE
+        tracker.visibility = View.GONE
         toolbar.getChildAt(1).visibility = View.GONE
+        toolbar.getChildAt(2).visibility = View.GONE
         modeButton.text = "Játék"
         setStatus("Válassz lejátszási listát a Bopsterben, majd térj vissza a játékhoz.")
     }
 
+    private fun showTimeline() {
+        activeGameMode = "timeline"
+        bopsterMode = false
+        bopster.visibility = View.INVISIBLE
+        bingo.visibility = View.GONE
+        tracker.visibility = View.VISIBLE
+        tracker.bringToFront()
+        toolbar.bringToFront()
+        toolbar.visibility = View.VISIBLE
+        toolbar.getChildAt(1).visibility = View.VISIBLE
+        toolbar.getChildAt(2).visibility = View.VISIBLE
+        modeButton.text = "Zene"
+        toolbar.getChildAt(0).let { (it as LinearLayout).getChildAt(0) }.let { (it as TextView).text = "HITSTER · IDŐVONAL" }
+        (toolbar.getChildAt(2) as LinearLayout).getChildAt(0).let { (it as Button).text = "▶ Dal indítása" }
+        (toolbar.getChildAt(2) as LinearLayout).getChildAt(1).let { (it as Button).text = "Dal felfedése" }
+        setStatus("Idővonalas mód · a Bopster szolgáltatja a zenét")
+    }
+
     private fun showBingo() {
+        activeGameMode = "bingo"
         bopsterMode = false
         // INVISIBLE (not GONE) keeps the Bopster WebView alive for audio and JS bridge calls,
         // while preventing its video Surface from showing through the Bingo interface.
         bopster.visibility = View.INVISIBLE
         bingo.visibility = View.VISIBLE
+        tracker.visibility = View.GONE
         bingo.bringToFront()
         toolbar.bringToFront()
         toolbar.visibility = View.VISIBLE
         toolbar.getChildAt(1).visibility = View.VISIBLE
         modeButton.text = "Zene"
+        toolbar.getChildAt(0).let { (it as LinearLayout).getChildAt(0) }.let { (it as TextView).text = "HITSTER · BINGO" }
+        (toolbar.getChildAt(2) as LinearLayout).getChildAt(0).let { (it as Button).text = "▶ Dal + időmérő" }
+        (toolbar.getChildAt(2) as LinearLayout).getChildAt(1).let { (it as Button).text = "Kör lezárása + felfedés" }
     }
 
     private fun setStatus(message: String) {
@@ -285,10 +337,16 @@ class MainActivity : Activity() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
                 if (isLocal) assetLoader.shouldInterceptRequest(request.url) else null
             override fun onPageFinished(view: WebView, url: String) {
-                if (isLocal && url.startsWith("https://fgeri7.github.io/hitster-bingo-companion/")) {
+                if (isLocal && url.startsWith("https://appassets.androidplatform.net/assets/companion/tracker/index.html")) {
+                    trackerReady = true
+                    if (pendingSongJson.isNotBlank() && activeGameMode == "timeline") {
+                        tracker.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($pendingSongJson)", null)
+                        pendingSongJson = ""
+                    }
+                } else if (isLocal && url.startsWith("https://fgeri7.github.io/hitster-bingo-companion/")) {
                     bingoReady = true
                     if (playbackStartPending) startPendingPlaybackIfReady()
-                    if (pendingSongJson.isNotBlank()) {
+                    if (pendingSongJson.isNotBlank() && activeGameMode == "bingo") {
                         bingo.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($pendingSongJson)", null)
                         pendingSongJson = ""
                     }
@@ -318,7 +376,8 @@ class MainActivity : Activity() {
     }
 
     override fun onBackPressed() {
-        if (bopsterMode) showBingo()
+        if (bopsterMode) { if (activeGameMode == "timeline") showTimeline() else showBingo() }
+        else if (activeGameMode == "timeline" && ::tracker.isInitialized && tracker.canGoBack()) tracker.goBack()
         else if (::bingo.isInitialized && bingo.canGoBack()) bingo.goBack()
         else super.onBackPressed()
     }
@@ -326,6 +385,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         if (::bopster.isInitialized) bopster.destroy()
         if (::bingo.isInitialized) bingo.destroy()
+        if (::tracker.isInitialized) tracker.destroy()
         super.onDestroy()
     }
 }

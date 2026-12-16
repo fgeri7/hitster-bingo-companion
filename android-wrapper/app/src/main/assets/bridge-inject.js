@@ -114,7 +114,7 @@
       clearInterval(poll);
       document.removeEventListener("playing", onPlaying, true);
       window.removeEventListener("message", onPlayerMessage, false);
-      say("A zene elindult · indul a 25 másodperc!");
+      say("A zene elindult.");
       window.AndroidBingoBridge?.onPlaybackStarted?.();
     };
     const onPlaying = event => {
@@ -291,11 +291,11 @@
       const song = readMetadata();
       if (song) {
         const key = song.artist + "|" + song.title + "|" + song.year;
-        if (key !== window.__hbLastSongKey) {
-          window.__hbLastSongKey = key;
-          window.AndroidBingoBridge?.onTrackFound?.(JSON.stringify(song));
-          say("Daladat átvéve: " + song.artist + " – " + song.title + " (" + song.year + ")");
-        }
+        // An explicit reveal is a fresh transfer request even if the same song
+        // was already recognized earlier (e.g. the starting-card workflow).
+        window.__hbLastSongKey = key;
+        window.AndroidBingoBridge?.onTrackFound?.(JSON.stringify(song));
+        say("Daladat átadva: " + song.artist + " – " + song.title + " (" + song.year + ")");
       } else if (delay === 2400) {
         say("A Bopster felfedte a dalt, de a cím/előadó/év kiolvasása még nem sikerült.");
       }
