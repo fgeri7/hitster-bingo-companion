@@ -8,17 +8,35 @@
   // frames, so the iframe can report its real HTMLMediaElement playback state
   // through the JavaScript interface (which Android exposes to every frame).
   if (window !== window.top) {
-    const reported = new WeakSet();
+    // Track identity can change while YouTube keeps the same media element
+    // continuously playing. A one-shot WeakSet misses that next-track transition.
+    const lastMediaState = new WeakMap();
     const reportPlaying = event => {
       const media = event.target;
       if (!media || !["AUDIO", "VIDEO"].includes(media.tagName)) return;
-      if (media.paused || media.readyState < 2 || reported.has(media)) return;
-      reported.add(media);
-      window.AndroidBingoBridge?.onPlaybackStarted?.();
+      const src = media.currentSrc || media.src || "";
+      const currentTime = Number(media.currentTime) || 0;
+      const previous = lastMediaState.get(media);
+      lastMediaState.set(media, {src, currentTime, playing:!media.paused});
+      if (media.paused || media.readyState < 2) return;
+      const firstPlayback = !previous;
+      const resumed = !!previous && !previous.playing;
+      const sourceChanged = !!previous && !!src && !!previous.src && src !== previous.src;
+      const timeReset = !!previous && previous.currentTime - currentTime > 2;
+      if (firstPlayback || resumed || sourceChanged || timeReset) {
+        window.AndroidBingoBridge?.onPlaybackStarted?.();
+      }
     };
     const reportPaused = event => {
       const media = event.target;
-      if (media && ["AUDIO", "VIDEO"].includes(media.tagName)) reported.delete(media);
+      if (media && ["AUDIO", "VIDEO"].includes(media.tagName)) {
+        const previous = lastMediaState.get(media);
+        lastMediaState.set(media, {
+          src: media.currentSrc || media.src || "",
+          currentTime: Number(media.currentTime) || 0,
+          playing: false
+        });
+      }
     };
     document.addEventListener("playing", reportPlaying, true);
     document.addEventListener("timeupdate", reportPlaying, true);
@@ -144,7 +162,7 @@
   };
   let nextAttempt = 0;
   window.__hbNextSong = () => {
-    const el = findAction([/\bnext song\b/i,/\bnext track\b/i,/^next$/i,/^next card$/i,/^következő(?: dal)?$/i]);
+    const el = findAction([/\\bnext song\\b/i,/\\bnext track\\b/i,/^next$/i,/^next card$/i,/^következő(?: dal)?$/i]);
     if (!el) {
       say("Nem találom a Bopster valódi Következő dal gombját. Nem indítok helyette 15 másodperces előretekerést.");
       window.AndroidBingoBridge?.onPlaybackFailed?.();
@@ -153,36 +171,25 @@
     const attempt = ++nextAttempt;
     let finished = false;
     let timeout = null;
-    const cleanup = () => {
-      window.removeEventListener("message", onPlayerMessage, false);
-      if (timeout !== null) clearTimeout(timeout);
-    };
     const finish = () => {
       if (finished || attempt !== nextAttempt) return;
       finished = true;
-      cleanup();
+      if (timeout !== null) clearTimeout(timeout);
       say("Az új Bopster-szám lejátszása elindult · indul az új kör időmérője.");
       window.AndroidBingoBridge?.onPlaybackStarted?.();
     };
     const fail = () => {
       if (finished || attempt !== nextAttempt) return;
       finished = true;
-      cleanup();
       window.AndroidBingoBridge?.onPlaybackFailed?.();
-      say("A Bopster következő száma nem adott lejátszás-visszajelzést. Ellenőrizd a lejátszót, majd próbáld újra a Következő gombbal.");
+      say("A Bopster következő száma nem adott új lejátszási visszajelzést. Ellenőrizd a lejátszót, majd próbáld újra a Következő gombbal.");
     };
-    const onPlayerMessage = event => {
-      if (!/youtube(-nocookie)?\.com|youtu\.be/i.test(String(event.origin||""))) return;
-      let data=event.data;
-      if(typeof data==="string"){try{data=JSON.parse(data)}catch(_){return}}
-      if(!data||typeof data!=="object")return;
-      if(data.event==="onStateChange"&&Number(data.info)===1)finish();
-      else if(data.event==="infoDelivery"&&data.info&&Number(data.info.playerState)===1)finish();
-    };
-    window.addEventListener("message", onPlayerMessage, false);
-    timeout = setTimeout(fail, 15000);
+    // Do not accept a generic YouTube "still playing" message here: the
+    // previous track may already be in state=1. The iframe detector confirms
+    // a real resume, source change, or currentTime reset on the media element.
     window.AndroidBingoBridge?.onPlaybackRequested?.();
     say("Bopster: következő szám indítása…");
+    timeout = setTimeout(fail, 20000);
     clickTarget(el);
     return true;
   };
