@@ -47,6 +47,7 @@ jobs:
           node --check site/app.js
           node --check site/bopster-integration.js
           node --check site/sw.js
+          python3 test-unified-modes.py
           node test-foolproof.js site
           node test-rules.js site
           node -e "JSON.parse(require('fs').readFileSync('site/manifest.webmanifest','utf8'))"
