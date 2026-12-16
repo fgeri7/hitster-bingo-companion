@@ -1,4 +1,4 @@
-name: Android APK # stable signing key required for installable updates
+name: Android APK # stable signing key required for installable updates; rebuild after secret setup
 on:
   push:
     branches: [main]
