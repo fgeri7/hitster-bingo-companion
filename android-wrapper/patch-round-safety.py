@@ -30,6 +30,17 @@ if new_action not in app:
     else:
         app=app.replace(old_action,new_action,1)
 
+# Keep the visible green Next button disabled until results are finalized and every
+# correct player has claimed a valid free square on their own board.
+if 'function renderResults(){$("nextBtn").disabled=!resultFinalized||hasMissingBoardSelections();' not in app:
+    if 'function renderResults(){' not in app: raise SystemExit("Cannot locate result renderer for Next button gating")
+    app=app.replace('function renderResults(){','function renderResults(){$("nextBtn").disabled=!resultFinalized||hasMissingBoardSelections();',1)
+old_reopen='function reopenResult(){if(mpRole==="client"||phase!=="result"||!resultFinalized)return;resultFinalized=false;$("reopenBtn").hidden=true;$("finalizeBtn").disabled=false;renderPending();boardHTML();persist()}'
+new_reopen='function reopenResult(){if(mpRole==="client"||phase!=="result"||!resultFinalized)return;resultFinalized=false;$("reopenBtn").hidden=true;$("finalizeBtn").disabled=false;renderResults();renderPending();boardHTML();persist()}'
+if new_reopen not in app:
+    if old_reopen not in app: raise SystemExit("Cannot locate reopen-result renderer")
+    app=app.replace(old_reopen,new_reopen,1)
+
 # Shared, fail-closed check used by both the in-app and native Next controls.
 if "function hasMissingBoardSelections(){" not in app:
     marker='function selectBoardCell(boardIndex,cellIndex){'
