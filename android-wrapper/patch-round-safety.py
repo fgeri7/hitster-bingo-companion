@@ -56,6 +56,13 @@ if replacement not in app:
     if needle not in app: raise SystemExit("Cannot locate normal Next guard")
     app=app.replace(needle,replacement,1)
 
+# Consume the one-shot Next-track authorization as soon as the new track starts.
+old_timer_start='  try{startTimer()}catch(error){report("Időmérő hiba: "+String(error&&error.message||error));return false;}'
+new_timer_start='  window.__hbNextTrackAuthorized=false;\n  try{startTimer()}catch(error){report("Időmérő hiba: "+String(error&&error.message||error));return false;}'
+if new_timer_start not in app:
+    if old_timer_start not in app: raise SystemExit("Cannot locate native timer start for authorization reset")
+    app=app.replace(old_timer_start,new_timer_start,1)
+
 # Replace browser alert() with an in-app notice (no browser-generated site header).
 if "window.__hbShowNotice=" not in app:
     marker='if(new URLSearchParams(location.search).get("native")==="1"){'
