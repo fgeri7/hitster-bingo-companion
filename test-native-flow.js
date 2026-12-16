@@ -8,6 +8,9 @@ const bridge = fs.readFileSync(path.join(__dirname, 'android-wrapper/app/src/mai
 assert.match(main, /bingo\.evaluateJavascript\("document\.getElementById\('revealBtn'\)\?\.click\(\)", null\)/);
 assert.match(main, /window\.__hbCanStartPlayback \? window\.__hbCanStartPlayback\(\) : true/);
 assert.match(main, /window\.__hbCanAdvanceNextTrack \? window\.__hbCanAdvanceNextTrack\(\) : true/);
+const preflightPatch = fs.readFileSync(path.join(__dirname, 'android-wrapper/patch-native-preflight.py'), 'utf8');
+assert.ok(preflightPatch.includes('else if (allowed != "false") setStatus("A Bingo ellenőrzése nem adott választ (" + allowed + "). Próbáld újra a játék képernyőjén.")'));
+assert.ok(!preflightPatch.includes('else setStatus("Előbb fejezzétek be az aktuális kört a Bingóban.")'));
 assert.doesNotMatch(main, /actionButton\("Következő"\) \{ bopster\.evaluateJavascript/);
 assert.match(app, /window\.__hbCanStartPlayback=\(\)=>/);
 assert.match(app, /if\(phase==="result"\)\{reportNative\("Ez a kör már lezárult/);
