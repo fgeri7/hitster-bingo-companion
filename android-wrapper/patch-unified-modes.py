@@ -43,7 +43,7 @@ if "unified-hitster-mode-selector" not in html:
 })();
 </script>
 """
-    html = html.replace("</body>", injection + "\\n</body>")
+    html = html.replace("</body>", injection + "\n</body>")
     index.write_text(html, encoding="utf-8")
 
 tracker_html = tracker.read_text(encoding="utf-8")
