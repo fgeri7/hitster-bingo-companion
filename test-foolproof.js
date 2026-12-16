@@ -29,7 +29,7 @@ assert.match(app, /if\(phase==="result"&&hasMissingBoardSelections\(\)\)\{alert\
 assert.match(app, /window\.__hbCanStartPlayback=\(\)=>/);
 assert.match(app, /window\.__hbCanAdvanceNextTrack=\(\)=>/);
 assert.match(app, /Ez a kör már lezárult\. A következő számhoz a Következő gombot használd/);
-assert.match(app, /if\(phase!=="result"\)\{reportNative\("Előbb zárjátok le és ellenőrizzétek az aktuális kört/);
+assert.match(app, /if\(phase!=="result"\)\{reportNative\("Előbb zárjátok le a kört, majd készítsétek elő a következőt/);
 assert.match(app, /if\(!resultFinalized\)\{reportNative\("Előbb véglegesítsétek a kör eredményét/);
 assert.match(app, /window\.__hbShowNotice=message=>/);
 assert.match(app, /window\.alert=message=>window\.__hbShowNotice\(message\)/);
