@@ -180,10 +180,10 @@
       else if(data.event==="infoDelivery"&&data.info&&Number(data.info.playerState)===1)finish();
     };
     window.addEventListener("message", onPlayerMessage, false);
+    timeout = setTimeout(fail, 15000);
     window.AndroidBingoBridge?.onPlaybackRequested?.();
     say("Bopster: következő szám indítása…");
     clickTarget(el);
-    timeout = setTimeout(fail, 15000);
     return true;
   };
 
