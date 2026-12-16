@@ -23,7 +23,10 @@ jobs:
           mkdir -p site
           cat _source/chunk-*.b64 | base64 --decode | tar -xz -C site
           cp manifest.webmanifest sw.js icon.svg .nojekyll site/
+          mkdir -p site/tracker
+          cp tracker/index.html site/tracker/index.html
           cp bopster-integration.js bopster-integration.css site/
+          python3 android-wrapper/patch-unified-modes.py site
           python3 android-wrapper/patch-pwa.py site
           python3 android-wrapper/patch-game.py site
           python3 android-wrapper/patch-bingo-selection.py site
@@ -38,6 +41,9 @@ jobs:
         run: |
           test -s site/index.html
           test -s site/app.js
+          test -s site/tracker/index.html
+          grep -q "unified-hitster-mode-selector" site/index.html
+          grep -q "unified-mode-switch" site/tracker/index.html
           node --check site/app.js
           node --check site/bopster-integration.js
           node --check site/sw.js
