@@ -30,6 +30,7 @@ jobs:
           python3 android-wrapper/patch-foolproof.py site
           python3 android-wrapper/patch-private-answers-v2.py site
           python3 android-wrapper/patch-endtimer-guard.py site
+          python3 android-wrapper/patch-native-preflight.py site
       - name: Validate app
         run: |
           test -s site/index.html
