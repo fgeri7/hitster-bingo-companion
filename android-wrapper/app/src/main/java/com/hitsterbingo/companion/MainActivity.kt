@@ -105,8 +105,12 @@ class MainActivity : Activity() {
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
-        root = FrameLayout(this)
-        bingo = createWebView(true)
+        root = FrameLayout(this).apply { setBackgroundColor(Color.rgb(13, 13, 24)) }
+        bingo = createWebView(true).apply {
+            // Keep the game surface fully opaque while Bopster remains alive underneath for audio.
+            setBackgroundColor(Color.rgb(13, 13, 24))
+            alpha = 1f
+        }
         bopster = createWebView(false)
         bopster.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
         bingo.addJavascriptInterface(NativeBridge(), "AndroidBingoBridge")
