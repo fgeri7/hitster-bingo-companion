@@ -22,6 +22,7 @@ assert.match(app, /round\+\+;answers=players\.map\(\(\)=>""\);resultFinalized=fa
 assert.match(app, /roundCard=card;resultFinalized=false/);
 assert.match(app, /function endTimer\(\)\{if\(mpRole==="client"\|\|phase!=="answer"\)return;/);
 assert.match(app, /function hasMissingBoardSelections\(\)/);
+assert.match(app, /function renderResults\(\)\{\$\("nextBtn"\)\.disabled=!resultFinalized\|\|hasMissingBoardSelections\(\);/);
 assert.match(app, /let canChoose=phase==="result"&&result&&result\.ok&&free&&\(!resultFinalized\|\|!Number\.isInteger\(result\.cellIndex\)\)/);
 assert.match(app, /if\(phase!=="result"\|\|!result\|\|!result\.ok\|\|!cell\|\|cell\.cat!==catIndex\|\|cell\.marked\|\|\(resultFinalized&&Number\.isInteger\(result\.cellIndex\)\)\)return/);
 assert.match(app, /if\(phase==="result"&&hasMissingBoardSelections\(\)\)\{alert\(/);
