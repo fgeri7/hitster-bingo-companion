@@ -16,7 +16,7 @@ assert.match(app, /\$\("finalizeBtn"\)\.disabled=resultFinalized/);
 assert.match(app, /resultFinalized,timerEndAt/);
 assert.match(app, /function next\(\)\{if\(mpRole==="client"\)return;if\(phase==="result"&&!resultFinalized\)/);
 assert.match(app, /if\(phase==="result"\)\{/);
-assert.match(app, /const missing=pendingResults\.some/);
+assert.match(app, /const missing=hasMissingBoardSelections\(\)/);
 assert.match(app, /if\(!resultFinalized\)finalizeResult\(\);\s*next\(\);/);
 assert.match(app, /if\(phase==="idle"&&!currentCat\)spin\(\)/);
 assert.match(app, /if\(!currentCat\|\|phase!=="ready"\)/);
@@ -26,7 +26,7 @@ assert.match(app, /roundCard=card;resultFinalized=false/);
 assert.match(app, /function endTimer\(\)\{if\(mpRole==="client"\|\|phase!=="answer"\)return;/);
 assert.match(app, /window\.__hbCanStartPlayback=/);
 assert.match(app, /window\.__hbCanAdvanceNextTrack=/);
-assert.match(app, /function hasMissingBoardSelections\(\)/);
+assert.match(app, /const hasMissingBoardSelections=\(\)=>/);
 
 // Shared Firestore room documents must never contain private answer text or auth UIDs.
 assert.match(app, /players:players\.map\(\(\{authUid,\.\.\.p\}\)=>p\)/);
