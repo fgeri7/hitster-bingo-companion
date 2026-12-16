@@ -46,12 +46,6 @@ class MainActivity : Activity() {
     private lateinit var assetLoader: WebViewAssetLoader
 
     inner class NativeBridge {
-        @JavascriptInterface fun returnToModeSelector() {
-            runOnUiThread {
-                showBingo()
-                setStatus("Válassz játékmódot az alsó gombokkal")
-            }
-        }
         @JavascriptInterface fun requestBopsterReveal() {
             runOnUiThread {
                 if (bopsterReady) {
@@ -206,9 +200,9 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        controls.addView(actionButton("▶ Dal + időmérő") { bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) }, weightParams())
+        controls.addView(actionButton("▶ Dal indítása") { if (activeGameMode == "timeline") bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) else if (bingoReady) bingo.evaluateJavascript("window.__hbCanStartPlayback ? window.__hbCanStartPlayback() : true") { allowed -> if (allowed == "true") bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) else if (allowed != "false") setStatus("A Bingo ellenőrzése nem adott választ (" + allowed + "). Próbáld újra a játék képernyőjén.") } else setStatus("A játék még töltődik. Próbáld újra pár másodperc múlva.") }, weightParams())
         controls.addView(actionButton("Kör lezárása + felfedés") { bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null) }, weightParams())
-        controls.addView(actionButton("Következő") { bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) }, weightParams())
+        controls.addView(actionButton("Következő") { if (activeGameMode == "timeline") bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) else if (bingoReady) bingo.evaluateJavascript("window.__hbCanAdvanceNextTrack ? window.__hbCanAdvanceNextTrack() : true") { allowed -> if (allowed == "true") bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) else if (allowed != "false") setStatus("A Bingo ellenőrzése nem adott választ (" + allowed + "). Próbáld újra a játék képernyőjén.") } else setStatus("A játék még töltődik. Próbáld újra pár másodperc múlva.") }, weightParams())
         toolbar.addView(controls)
         val toolbarParams = FrameLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         root.addView(toolbar, toolbarParams)
