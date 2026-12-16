@@ -10,13 +10,20 @@ insert = '''if(new URLSearchParams(location.search).get("native")==="1"){
  const reportNative=message=>{try{window.AndroidBingoBridge&&window.AndroidBingoBridge.onBridgeStatus(message)}catch(e){}};
  const hasMissingBoardSelections=()=>{
   const catIndex=currentCat?CAT[mode].findIndex(c=>c.id===currentCat.id):-1;
-  return pendingResults.some(r=>{if(!r.ok||!preRoundBoards||!preRoundBoards[r.index])return false;const hasFree=preRoundBoards[r.index].cells.some(c=>c.cat===catIndex&&!c.marked);return hasFree&&!Number.isInteger(r.cellIndex)});
+  return pendingResults.some(r=>{
+   if(!r.ok||!preRoundBoards||!preRoundBoards[r.index])return false;
+   const cells=preRoundBoards[r.index].cells;
+   const hasFree=cells.some(c=>c.cat===catIndex&&!c.marked);
+   const chosen=Number.isInteger(r.cellIndex)?cells[r.cellIndex]:null;
+   const hasChosen=!!(chosen&&chosen.cat===catIndex&&!chosen.marked);
+   return hasFree&&!hasChosen;
+  });
  };
  window.__hbCanStartPlayback=()=>{
   if(mpRole==="client"){reportNative("A zenelejátszást a host vezérli.");return false;}
   if(phase==="reveal"){reportNative("Előbb ellenőrizzétek a kör eredményét.");return false;}
   if(phase==="result"&&boards.some(b=>b.winner)){reportNative("A játék véget ért. Indítsatok új játékot.");return false;}
-  if(phase==="result"&&hasMissingBoardSelections()){reportNative("Van még helyes választ adó játékos, aki nem választott Bingo-mezőt. Jelöljétek be, mielőtt továbbléptek.");return false;}
+  if(phase==="result"&&hasMissingBoardSelections()){reportNative("Van még helyes választ adó játékos, aki nem választott érvényes Bingo-mezőt. Jelöljétek be, mielőtt továbbléptek.");return false;}
   return true;
  };
  window.__hbCanAdvanceNextTrack=()=>{
@@ -30,7 +37,16 @@ if 'window.__hbCanStartPlayback=' not in app:
         raise SystemExit("Cannot safely locate native-mode initialization")
     app = app.replace(needle, insert, 1)
 
-if 'window.__hbCanAdvanceNextTrack=' not in app or 'hasMissingBoardSelections' not in app:
+# Use the same strict selection check in the playback callback as in the
+# preflight, so alternate callers cannot bypass the guard.
+old_missing = 'const catIndex=currentCat?CAT[mode].findIndex(c=>c.id===currentCat.id):-1;\n   const missing=pendingResults.some(r=>{if(!r.ok||!preRoundBoards||!preRoundBoards[r.index])return false;const hasFree=preRoundBoards[r.index].cells.some(c=>c.cat===catIndex&&!c.marked);return hasFree&&!Number.isInteger(r.cellIndex)});'
+new_missing = 'const missing=hasMissingBoardSelections();'
+if new_missing not in app:
+    if old_missing not in app:
+        raise SystemExit("Cannot safely locate native playback missing-cell guard")
+    app = app.replace(old_missing, new_missing, 1)
+
+if 'window.__hbCanAdvanceNextTrack=' not in app or 'hasMissingBoardSelections' not in app or 'const missing=hasMissingBoardSelections();' not in app:
     raise SystemExit("Native playback preflight validation failed")
 app_path.write_text(app, encoding="utf-8")
 
