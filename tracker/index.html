@@ -250,6 +250,27 @@ function HitsterTracker() {
 
   const loadedRef = useRef(false);
   const saveTimer = useRef(null);
+  const nativeSongRef = useRef(null);
+
+  // Shared Android/Bopster adapter: the native shell supplies the recognized song.
+  // Keep it pending until the relevant Tracker entry form is opened.
+  useEffect(() => {
+    window.__hbApplyNativeSong = (song) => {
+      if (!song || typeof song !== "object") return false;
+      const normalized = {
+        year: String(song.year || song.releaseYear || ""),
+        title: String(song.title || song.track || ""),
+        artist: String(song.artist || song.performer || "")
+      };
+      if (!normalized.year && !normalized.title && !normalized.artist) return false;
+      nativeSongRef.current = normalized;
+      if (phase === "reveal_entry" || phase === "starting_card") {
+        setRevealForm(normalized);
+      }
+      return true;
+    };
+    return () => { delete window.__hbApplyNativeSong; };
+  }, [phase]);
 
   // ---- multiplayer (Cloud Firestore) ----
   const [mpIntent, setMpIntent] = useState("local"); // local | host | join
