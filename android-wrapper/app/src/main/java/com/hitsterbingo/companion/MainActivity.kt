@@ -46,6 +46,12 @@ class MainActivity : Activity() {
     private lateinit var assetLoader: WebViewAssetLoader
 
     inner class NativeBridge {
+        @JavascriptInterface fun returnToModeSelector() {
+            runOnUiThread {
+                showBingo()
+                setStatus("Válassz játékmódot az alsó gombokkal")
+            }
+        }
         @JavascriptInterface fun requestBopsterReveal() {
             runOnUiThread {
                 if (bopsterReady) {
