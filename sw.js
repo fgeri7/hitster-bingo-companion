@@ -1,4 +1,4 @@
-const CACHE = "hitster-bingo-live-v1-8";
+const CACHE = "hitster-bingo-live-v1-9";
 const FILES = ["./", "./index.html", "./app.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
