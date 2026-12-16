@@ -138,6 +138,8 @@ class MainActivity : Activity() {
             documentStartBridgeInstalled = false
         }
         root.addView(bopster, FrameLayout.LayoutParams(-1, -1))
+        // Bopster stays loaded and controllable for audio, but must not render behind the game.
+        bopster.visibility = View.INVISIBLE
         root.addView(bingo, FrameLayout.LayoutParams(-1, -1).apply { bottomMargin = dp(108) })
 
         toolbar = LinearLayout(this).apply {
@@ -235,7 +237,9 @@ class MainActivity : Activity() {
 
     private fun showBingo() {
         bopsterMode = false
-        bopster.visibility = View.VISIBLE
+        // INVISIBLE (not GONE) keeps the Bopster WebView alive for audio and JS bridge calls,
+        // while preventing its video Surface from showing through the Bingo interface.
+        bopster.visibility = View.INVISIBLE
         bingo.visibility = View.VISIBLE
         bingo.bringToFront()
         toolbar.bringToFront()
