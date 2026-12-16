@@ -278,6 +278,7 @@ class MainActivity : Activity() {
         modeButton.text = "Zene"
         toolbar.getChildAt(0).let { (it as LinearLayout).getChildAt(0) }.let { (it as TextView).text = "HITSTER · IDŐVONAL" }
         (toolbar.getChildAt(2) as LinearLayout).getChildAt(0).let { (it as Button).text = "▶ Dal indítása" }
+        (toolbar.getChildAt(2) as LinearLayout).getChildAt(1).let { (it as Button).text = "Dal felfedése" }
         setStatus("Idővonalas mód · a Bopster szolgáltatja a zenét")
     }
 
@@ -296,6 +297,7 @@ class MainActivity : Activity() {
         modeButton.text = "Zene"
         toolbar.getChildAt(0).let { (it as LinearLayout).getChildAt(0) }.let { (it as TextView).text = "HITSTER · BINGO" }
         (toolbar.getChildAt(2) as LinearLayout).getChildAt(0).let { (it as Button).text = "▶ Dal + időmérő" }
+        (toolbar.getChildAt(2) as LinearLayout).getChildAt(1).let { (it as Button).text = "Kör lezárása + felfedés" }
     }
 
     private fun setStatus(message: String) {
