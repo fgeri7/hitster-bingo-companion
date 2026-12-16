@@ -625,10 +625,11 @@ function HitsterTracker() {
   // Called once per player, right as the game begins, to seed their timeline with a known
   // starting card (no guessing involved - this is just "place your first card face up").
   function submitStartingCard(form) {
-    const year = parseInt(form.year, 10);
+    const source = form || nativeSongRef.current || {};
+    const year = parseInt(source.year, 10);
     if (!Number.isFinite(year)) return;
-    const title = (form.title || "").trim() || "Kezdő szám";
-    const artist = (form.artist || "").trim() || "—";
+    const title = (source.title || "").trim() || "Kezdő szám";
+    const artist = (source.artist || "").trim() || "—";
     const card = { id: uid(), year, title, artist };
     setPlayers((ps) => ps.map((p, i) => (i === turnIndex ? { ...p, timeline: [card] } : p)));
     if (turnIndex + 1 < players.length) {
@@ -672,7 +673,7 @@ function HitsterTracker() {
     addLog(`${buyer.name} megveszi a következő számot 3 zsetonért, mielőtt az elhangozna.`);
     setRedeemPlayerId(playerId);
     setPendingAction("redeem");
-    setRevealForm({ year: "", title: "", artist: "" });
+    setRevealForm(nativeSongRef.current || { year: "", title: "", artist: "" });
     setBonusGuess(false);
     setPhase("reveal_entry");
   }
@@ -752,13 +753,14 @@ function HitsterTracker() {
   // the typed values directly instead of reading local revealForm/bonusGuess state - this way
   // we don't need to sync every keystroke across devices, only the final confirmed values.
   function confirmReveal(override) {
-    const src = override || revealForm;
+    const src = override || (nativeSongRef.current && !revealForm.year ? nativeSongRef.current : revealForm);
     const useBonus = override ? !!override.bonusGuess : bonusGuess;
     const year = parseInt(src.year, 10);
     if (!Number.isFinite(year) || !current) return;
     const title = (src.title || "").trim() || "Ismeretlen cím";
     const artist = (src.artist || "").trim() || "Ismeretlen előadó";
     const card = { id: uid(), year, title, artist };
+    nativeSongRef.current = null;
 
     if (pendingAction === "redeem") {
       const buyerId = redeemPlayerId;
