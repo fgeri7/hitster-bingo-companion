@@ -17,11 +17,11 @@ assert.match(app, /if\(hasMissingBoardSelections\(\)\)\{reportNative\("Minden he
 assert.match(app, /function hasMissingBoardSelections\(\)/);
 assert.match(app, /window\.alert=message=>window\.__hbShowNotice\(message\)/);
 assert.ok(bridge.includes("window.__hbNextSong = () => {"));
-assert.match(bridge, /\\/\\bnext song\\b\\/i/);
-assert.match(bridge, /\\/\\bnext track\\b\\/i/);
-assert.match(bridge, /data\\.info\\.videoData\\?\\.video_id/);
-assert.match(bridge, /window\\.addEventListener\\("message", onPlayerMessage, false\\)/);
-assert.match(bridge, /window\\.removeEventListener\\("message", onPlayerMessage, false\\)/);
+assert.ok(bridge.includes(String.raw`/\bnext song\b/i`));
+assert.ok(bridge.includes(String.raw`/\bnext track\b/i`));
+assert.ok(bridge.includes("data.info.videoData?.video_id"));
+assert.ok(bridge.includes('window.addEventListener("message", onPlayerMessage, false)'));
+assert.ok(bridge.includes('window.removeEventListener("message", onPlayerMessage, false)'));
 assert.match(bridge, /onPlaybackRequested/);
 assert.match(bridge, /onPlaybackStarted/);
 assert.match(bridge, /onPlaybackFailed/);
