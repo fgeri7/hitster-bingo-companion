@@ -114,7 +114,7 @@
       clearInterval(poll);
       document.removeEventListener("playing", onPlaying, true);
       window.removeEventListener("message", onPlayerMessage, false);
-      say("A zene elindult · indul a 25 másodperc!");
+      say("A zene elindult.");
       window.AndroidBingoBridge?.onPlaybackStarted?.();
     };
     const onPlaying = event => {
@@ -132,14 +132,16 @@
     };
     document.addEventListener("playing", onPlaying, true);
     window.addEventListener("message", onPlayerMessage, false);
+    // Register the explicit Play request before checking whether Bopster is
+    // already playing. When switching from Timeline to Bingo, the same song
+    // intentionally keeps playing; the native side still needs this request
+    // token so onPlaybackStarted can start Bingo's 30-second round timer.
+    window.AndroidBingoBridge?.onPlaybackRequested?.();
     const alreadyPlaying = mediaElements().find(el => !el.paused && el.readyState >= 2);
     if (alreadyPlaying) {
       finish();
       return true;
     }
-    // Tell the native side that the next confirmed media event belongs to
-    // this explicit Play press. The native side ignores unsolicited playback.
-    window.AndroidBingoBridge?.onPlaybackRequested?.();
     const playButton = findAction([/^play song$/i,/^play$/i,/start playback/i,/start playing/i,/^play now$/i]);
     if (playButton) {
       say("Bopster Play Song vezérlő aktiválása…");
@@ -291,11 +293,11 @@
       const song = readMetadata();
       if (song) {
         const key = song.artist + "|" + song.title + "|" + song.year;
-        if (key !== window.__hbLastSongKey) {
-          window.__hbLastSongKey = key;
-          window.AndroidBingoBridge?.onTrackFound?.(JSON.stringify(song));
-          say("Daladat átvéve: " + song.artist + " – " + song.title + " (" + song.year + ")");
-        }
+        // An explicit reveal is a fresh transfer request even if the same song
+        // was already recognized earlier (e.g. the starting-card workflow).
+        window.__hbLastSongKey = key;
+        window.AndroidBingoBridge?.onTrackFound?.(JSON.stringify(song));
+        say("Daladat átadva: " + song.artist + " – " + song.title + " (" + song.year + ")");
       } else if (delay === 2400) {
         say("A Bopster felfedte a dalt, de a cím/előadó/év kiolvasása még nem sikerült.");
       }

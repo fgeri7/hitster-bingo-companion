@@ -35,6 +35,10 @@ assert.ok(bridge.includes("data.info.videoData?.video_id"));
 assert.ok(bridge.includes('window.addEventListener("message", onPlayerMessage, false)'));
 assert.ok(bridge.includes('window.removeEventListener("message", onPlayerMessage, false)'));
 assert.match(bridge, /onPlaybackRequested/);
+const playRequestedAt = bridge.indexOf("window.AndroidBingoBridge?.onPlaybackRequested?.();");
+const alreadyPlayingAt = bridge.indexOf("const alreadyPlaying = mediaElements().find");
+assert.ok(playRequestedAt >= 0 && alreadyPlayingAt > playRequestedAt,
+  'explicit Play must notify native before the already-playing fast path so Timeline-to-Bingo starts the Bingo timer');
 assert.match(bridge, /onPlaybackStarted/);
 assert.match(bridge, /onPlaybackFailed/);
 assert.match(bridge, /const lastMediaState = new WeakMap\(\)/);

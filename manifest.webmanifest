@@ -1,6 +1,6 @@
 {
-  "name": "Hitster Bingo Companion",
-  "short_name": "Hitster Bingo",
+  "name": "Hitster – Bingo és Idővonal",
+  "short_name": "Hitster",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,8 +8,13 @@
   "background_color": "#101018",
   "theme_color": "#11111b",
   "lang": "hu",
-  "description": "Hitster Bingo társalkalmazás Bopster kártyákhoz.",
+  "description": "Két játékmód egy alkalmazásban: klasszikus Hitster Idővonal és Hitster Bingo, közös Bopster zenével.",
   "icons": [
-    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
