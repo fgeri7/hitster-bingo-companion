@@ -37,10 +37,11 @@ assert.ok(bridge.includes("data.info.videoData?.video_id"));
 assert.ok(bridge.includes('window.addEventListener("message", onPlayerMessage, false)'));
 assert.ok(bridge.includes('window.removeEventListener("message", onPlayerMessage, false)'));
 assert.match(bridge, /onPlaybackRequested/);
-const playRequestedAt = bridge.indexOf("window.AndroidBingoBridge?.onPlaybackRequested?.();");
+const playRequestedAt = main.indexOf("window.AndroidBingoBridge?.onPlaybackRequested?.(); window.__hbPlayCurrentSong");
 const alreadyPlayingAt = bridge.indexOf("const alreadyPlaying = mediaElements().find");
-assert.ok(playRequestedAt >= 0 && alreadyPlayingAt > playRequestedAt,
-  'explicit Play must notify native before the already-playing fast path so Timeline-to-Bingo starts the Bingo timer');
+const bridgeFallbackAt = bridge.indexOf("if (!options.nativeRequestAlreadySent) window.AndroidBingoBridge?.onPlaybackRequested?.();");
+assert.ok(playRequestedAt >= 0, 'Bingo toolbar must notify native before invoking Bopster playback, including when reusing an already-playing Timeline song');
+assert.ok(alreadyPlayingAt >= 0 && bridgeFallbackAt > alreadyPlayingAt, 'Bopster bridge must avoid duplicate requests after the native Bingo toolbar has registered the request');
 assert.match(bridge, /onPlaybackStarted/);
 assert.match(bridge, /onPlaybackFailed/);
 assert.match(bridge, /const lastMediaState = new WeakMap\(\)/);
