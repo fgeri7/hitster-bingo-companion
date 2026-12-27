@@ -294,6 +294,8 @@ class MainActivity : Activity() {
         toolbar.bringToFront()
         toolbar.visibility = View.VISIBLE
         toolbar.getChildAt(1).visibility = View.VISIBLE
+        // Restore Play, Reveal and Next after the Bopster view hid this row.
+        toolbar.getChildAt(2).visibility = View.VISIBLE
         modeButton.text = "Zene"
         toolbar.getChildAt(0).let { (it as LinearLayout).getChildAt(0) }.let { (it as TextView).text = "HITSTER · BINGO" }
         (toolbar.getChildAt(2) as LinearLayout).getChildAt(0).let { (it as Button).text = "▶ Dal + időmérő" }
