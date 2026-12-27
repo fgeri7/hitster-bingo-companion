@@ -52,20 +52,23 @@ class MainActivity : Activity() {
     private lateinit var assetLoader: WebViewAssetLoader
 
     inner class NativeBridge {
+        @JavascriptInterface fun getPlayMode(): String {
+            return getSharedPreferences("hitster-bingo", MODE_PRIVATE)
+                .getString("play_mode", "digital") ?: "digital"
+        }
         @JavascriptInterface fun requestBopsterReveal() {
             runOnUiThread {
                 if (bopsterReady) {
-                    bingo.evaluateJavascript("localStorage.getItem('hitster-play-mode') === 'physical'") { physical ->
-                        if (physical == "true") {
-                            showPhysicalBopsterReveal()
-                            revealHandler.postDelayed({
-                                if (physicalRevealInProgress && bopsterReady) {
-                                    bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null)
-                                }
-                            }, 120)
-                        } else {
-                            bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null)
-                        }
+                    if (getSharedPreferences("hitster-bingo", MODE_PRIVATE)
+                            .getString("play_mode", "digital") == "physical") {
+                        showPhysicalBopsterReveal()
+                        revealHandler.postDelayed({
+                            if (physicalRevealInProgress && bopsterReady) {
+                                bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null)
+                            }
+                        }, 120)
+                    } else {
+                        bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null)
                     }
                 } else {
                     setStatus("A Bopster még töltődik. Próbáld újra pár másodperc múlva.")
@@ -332,6 +335,8 @@ class MainActivity : Activity() {
             .setItems(arrayOf("Digitális bingó", "Fizikai bingólap")) { _, which ->
                 val selectedMode = if (which == 1) "physical" else "digital"
                 if (::bingo.isInitialized && bingoReady) {
+                    getSharedPreferences("hitster-bingo", MODE_PRIVATE)
+                        .edit().putString("play_mode", selectedMode).apply()
                     bingo.evaluateJavascript(
                         "localStorage.setItem('hitster-play-mode', '$selectedMode'); location.reload();",
                         null
