@@ -70,7 +70,7 @@ if len(sys.argv) > 2:
             if old_next not in source:
                 raise SystemExit("Cannot safely locate native next-track toolbar action")
             source = source.replace(old_next, new_next, 1)
-    if new_play not in source or new_next not in source:
+    if 'window.__hbCanStartPlayback' not in source or 'window.__hbCanAdvanceNextTrack' not in source:
         raise SystemExit("Native playback preflight toolbar validation failed")
     main_path.write_text(source, encoding="utf-8")
 
