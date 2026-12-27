@@ -18,6 +18,18 @@ Magyar nyelvű, mobilra optimalizált, offline-képes PWA társalkalmazás a Hit
 - Service worker és web app manifest: HTTPS-tárhelyről telepíthető, offline gyorsítótárazással.
 - Bopster-kártyák színe nem befolyásolja a véletlenül sorsolt kategóriát.
 
+## Egyesített játékmódok – Bingo és Idővonal
+
+Az egyesített alkalmazásban a játékosok ugyanabból a felületből választhatják ki a klasszikus **Idővonal** vagy a **Bingo** játékmódot.
+
+- **Idővonal:** a Hitster Tracker meglévő szabályai, játékosai, csapatai, zsetonjai, lopási lehetőségei, mentései és többeszközös szobái maradnak érvényben.
+- **Bingo:** a jelenlegi Bingo-játékmenet, saját bingótáblák, kategóriák, időmérő és privát válaszok változatlanul megmaradnak.
+- **Közös zene:** az Android alkalmazás egyetlen, folyamatosan betöltve tartott Bopster Live WebView-t használ. A két játékmód ugyanazt a zenei motort vezérli; a felismert dal adatai az éppen aktív módhoz kerülnek. Az időmérő csak Bingo módban indul el.
+- **Külön mentési és szobasémák:** a Tracker továbbra is a Firebase `rooms` kollekcióját, a Bingo pedig a `bingoRooms` kollekciót használja. A két adatsémát nem vonjuk össze.
+- **Visszaváltás:** az Android felső játékmód-választójával, illetve a webes Tracker nézet bal felső „Játékmódok” gombjával lehet visszatérni a választóhoz.
+
+A Tracker eredeti repója külön, változatlan referenciaként megmarad: [hitster-tracker](https://github.com/fgeri7/hitster-tracker). Az integrált változat a Bingo repó `tracker/` könyvtárából kerül publikálásra.
+
 ## Több eszközös mód beállítása
 1. Az alkalmazás a korábbi Hitster Trackerrel közös Firebase-projektet használja (`hitster-tracker`), külön `bingoRooms` Firestore kollekcióval.
 2. A Firebase Console → Authentication → Sign-in method részen legyen engedélyezve az **Anonymous** bejelentkezés.

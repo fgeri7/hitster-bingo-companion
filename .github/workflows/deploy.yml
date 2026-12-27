@@ -22,8 +22,11 @@ jobs:
         run: |
           mkdir -p site
           cat _source/chunk-*.b64 | base64 --decode | tar -xz -C site
-          cp manifest.webmanifest sw.js icon.svg .nojekyll site/
+          cp manifest.webmanifest sw.js icon.svg hitster-logo.webp .nojekyll site/
+          mkdir -p site/tracker
+          cp tracker/index.html site/tracker/index.html
           cp bopster-integration.js bopster-integration.css site/
+          python3 android-wrapper/patch-unified-modes.py site
           python3 android-wrapper/patch-pwa.py site
           python3 android-wrapper/patch-game.py site
           python3 android-wrapper/patch-bingo-selection.py site
@@ -34,13 +37,21 @@ jobs:
           python3 android-wrapper/patch-round-safety.py site
           python3 android-wrapper/patch-gameplay-reliability.py site
           python3 android-wrapper/patch-native-track-callback.py site
+          python3 android-wrapper/patch-physical-mode.py site
       - name: Validate app
         run: |
           test -s site/index.html
           test -s site/app.js
+          test -s site/tracker/index.html
+          test -s site/hitster-logo.webp
+          grep -q "unified-hitster-mode-selector" site/index.html
+          grep -q "unified-mode-switch" site/tracker/index.html
+          grep -q "physical-bingo-mode" site/index.html
+          grep -q "nextPhysical" site/app.js
           node --check site/app.js
           node --check site/bopster-integration.js
           node --check site/sw.js
+          python3 test-unified-modes.py
           node test-foolproof.js site
           node test-rules.js site
           node -e "JSON.parse(require('fs').readFileSync('site/manifest.webmanifest','utf8'))"
