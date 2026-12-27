@@ -241,6 +241,7 @@ function ensureAuth() {
 // ---------- component ----------
 function HitsterTracker() {
   const [screen, setScreen] = useState("menu"); // menu | lobby | game
+  window.__hbTimelineCanPlay = () => screen === "game";
   const [players, setPlayers] = useState([]);
   const [useTokens, setUseTokens] = useState(true);
   const [startTokens, setStartTokens] = useState(2);
