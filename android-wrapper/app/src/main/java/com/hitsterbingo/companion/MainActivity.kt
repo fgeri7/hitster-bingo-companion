@@ -5,6 +5,8 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -35,6 +37,9 @@ class MainActivity : Activity() {
     private lateinit var modeButton: Button
     private var bopsterMode = false
     private var bopsterReady = false
+    private val revealHandler = Handler(Looper.getMainLooper())
+    private var physicalRevealInProgress = false
+    private var physicalRevealReturn: Runnable? = null
     private var documentStartBridgeInstalled = false
     @Volatile private var playbackPending = false
     @Volatile private var nextTrackPending = false
@@ -49,7 +54,18 @@ class MainActivity : Activity() {
         @JavascriptInterface fun requestBopsterReveal() {
             runOnUiThread {
                 if (bopsterReady) {
-                    bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null)
+                    bingo.evaluateJavascript("localStorage.getItem('hitster-play-mode') === 'physical'") { physical ->
+                        if (physical == "true") {
+                            showPhysicalBopsterReveal()
+                            revealHandler.postDelayed({
+                                if (physicalRevealInProgress && bopsterReady) {
+                                    bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null)
+                                }
+                            }, 120)
+                        } else {
+                            bopster.evaluateJavascript("window.__hbRevealCurrentSong && window.__hbRevealCurrentSong()", null)
+                        }
+                    }
                 } else {
                     setStatus("A Bopster még töltődik. Próbáld újra pár másodperc múlva.")
                 }
@@ -95,8 +111,12 @@ class MainActivity : Activity() {
                 } else if (activeGameMode == "bingo" && bingoReady) {
                     bingo.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($json)", null)
                     pendingSongJson = ""
-                    setStatus("Host által felfedett kártyaadatok átvéve · válaszok ellenőrizhetők")
-                    showBingo()
+                    if (physicalRevealInProgress) {
+                        setStatus("A Bopster-kártya adatai átkerültek · jelöljétek a fizikai bingólapon")
+                    } else {
+                        setStatus("Host által felfedett kártyaadatok átvéve · válaszok ellenőrizhetők")
+                        showBingo()
+                    }
                 }
             }
         }
@@ -253,6 +273,29 @@ class MainActivity : Activity() {
         leftMargin = dp(3); rightMargin = dp(3)
     }
 
+    private fun showPhysicalBopsterReveal() {
+        physicalRevealInProgress = true
+        bopsterMode = true
+        bopster.visibility = View.VISIBLE
+        bingo.visibility = View.GONE
+        tracker.visibility = View.GONE
+        bopster.bringToFront()
+        toolbar.bringToFront()
+        toolbar.visibility = View.VISIBLE
+        toolbar.getChildAt(1).visibility = View.GONE
+        toolbar.getChildAt(2).visibility = View.GONE
+        modeButton.text = "Játék"
+        (toolbar.getChildAt(0) as LinearLayout).getChildAt(0).let { (it as TextView).text = "HITSTER · BOPSTER" }
+        setStatus("Bopster-kártya felfedése…")
+        physicalRevealReturn?.let { revealHandler.removeCallbacks(it) }
+        physicalRevealReturn = Runnable {
+            physicalRevealReturn = null
+            if (physicalRevealInProgress) showBingo()
+        }
+        // The reference reveal takes about 6.3 seconds; return after the complete animation.
+        revealHandler.postDelayed(physicalRevealReturn!!, 6600)
+    }
+
     private fun showBopster() {
         bopsterMode = true
         bopster.visibility = View.VISIBLE
@@ -283,6 +326,9 @@ class MainActivity : Activity() {
     }
 
     private fun showBingo() {
+        physicalRevealInProgress = false
+        physicalRevealReturn?.let { revealHandler.removeCallbacks(it) }
+        physicalRevealReturn = null
         activeGameMode = "bingo"
         bopsterMode = false
         // INVISIBLE (not GONE) keeps the Bopster WebView alive for audio and JS bridge calls,
