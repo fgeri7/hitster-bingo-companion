@@ -2,8 +2,13 @@ from pathlib import Path
 import sys
 root=Path(sys.argv[1]); app_path=root/'app.js'; html_path=root/'index.html'
 a=app_path.read_text(encoding='utf-8'); h=html_path.read_text(encoding='utf-8')
-if 'const physicalMode=(window.AndroidBingoBridge&&typeof window.AndroidBingoBridge.getPlayMode==="function"?window.AndroidBingoBridge.getPlayMode():localStorage.getItem("hitster-play-mode"))==="physical";' not in a:
-    a=a.replace('const $=id=>document.getElementById(id);','const $=id=>document.getElementById(id);\nconst physicalMode=localStorage.getItem("hitster-play-mode")==="physical";',1)
+physical_mode_line='const physicalMode=(window.AndroidBingoBridge&&typeof window.AndroidBingoBridge.getPlayMode==="function"?window.AndroidBingoBridge.getPlayMode():localStorage.getItem("hitster-play-mode"))==="physical";'
+if physical_mode_line not in a:
+    old_mode_line='const physicalMode=localStorage.getItem("hitster-play-mode")==="physical";'
+    if old_mode_line in a:
+        a=a.replace(old_mode_line,physical_mode_line,1)
+    else:
+        a=a.replace('const $=id=>document.getElementById(id);','const $=id=>document.getElementById("id");\n'+physical_mode_line,1)
 needle='players=[...$("playerInputs").querySelectorAll("input")].map((x,i)=>x.value.trim()||`Játékos ${i+1}`);if(new Set(players.map(norm)).size!==players.length){alert("A játékosnevek legyenek különbözőek.");return}'
 repl='players=physicalMode?["Fizikai bingó"]:[...$("playerInputs").querySelectorAll("input")].map((x,i)=>x.value.trim()||`Játékos ${i+1}`);if(!physicalMode&&new Set(players.map(norm)).size!==players.length){alert("A játékosnevek legyenek különbözőek.");return}'
 if repl not in a:
