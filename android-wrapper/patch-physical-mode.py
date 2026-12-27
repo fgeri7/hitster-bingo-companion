@@ -37,6 +37,16 @@ inject='''if(physicalMode){document.documentElement.classList.add("physical-bing
 if inject.strip() not in a:
     if anchor not in a: raise SystemExit('Cannot locate app initialization')
     a=a.replace(anchor,inject+anchor,1)
+# Physical mode only displays metadata transferred from Bopster; no manual entry or answer checking.
+old_copy='A DJ most fordítsa meg a Bopster-kártyát, és írja be az adatokat. Ezek alapján az alkalmazás automatikusan ellenőrzi a válaszokat.'
+new_copy='A Bopsterből átvett kártyaadatok. Jelöljétek a megfelelő mezőt a saját fizikai bingólapotokon.'
+if new_copy not in h:
+    if old_copy not in h: raise SystemExit('Cannot locate reveal instructions')
+    h=h.replace(old_copy,new_copy,1)
+for field in ('cardArtist','cardTitle','cardYear'):
+    token=f'id="{field}"'
+    if token not in h: raise SystemExit(f'Cannot locate {field} field')
+    h=h.replace(token,token+' readonly aria-readonly="true"',1)
 h=h.replace('</style>','html.physical-bingo-mode #playerCount,html.physical-bingo-mode #playerInputs,html.physical-bingo-mode #mpLobby,html.physical-bingo-mode #createRoomBtn,html.physical-bingo-mode #joinRoomBtn,html.physical-bingo-mode #mpName,html.physical-bingo-mode #joinCode{display:none!important}\nhtml.physical-bingo-mode #boards,html.physical-bingo-mode #boardBtn{display:none!important}\nhtml.physical-bingo-mode #answerPanel,html.physical-bingo-mode #resultPanel{display:none!important}\n</style>',1)
 old='document.getElementById("unified-choose-bingo").addEventListener("click",close);'
 new='''document.getElementById("unified-choose-bingo").addEventListener("click",()=>{
