@@ -10,6 +10,6 @@
   "lang": "hu",
   "description": "Két játékmód egy alkalmazásban: klasszikus Hitster Idővonal és Hitster Bingo, közös Bopster zenével.",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "hitster-logo.webp", "sizes": "384x384", "type": "image/webp", "purpose": "any maskable" }
   ]
 }
