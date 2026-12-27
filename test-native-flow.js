@@ -61,6 +61,6 @@ assert.match(main, /if \(!playbackPending \|\| nextTrackPending\) return/);
 console.log('PASS: native Play cannot replay a revealed track; Next requires finalized results and all Bingo claims');
 
 assert.match(bridge, /nativeRequestAlreadySent/);
-assert.match(main, /window\\.__hbTimelineCanPlay/);
+assert.ok(main.includes("window.__hbTimelineCanPlay"));
 assert.ok(main.includes("nativeRequestAlreadySent:true"));
 assert.ok(tracker.includes('window.__hbTimelineCanPlay = () => screen === "game"'));
