@@ -75,7 +75,7 @@ method = '''    private fun showPhysicalBopsterReveal() {
     }
 
 '''
-if !method_anchor in source:
+if method_anchor not in source:
     raise SystemExit("Cannot locate showBopster method")
 if 'private fun showPhysicalBopsterReveal()' not in source:
     source = source.replace(method_anchor, method + method_anchor, 1)
