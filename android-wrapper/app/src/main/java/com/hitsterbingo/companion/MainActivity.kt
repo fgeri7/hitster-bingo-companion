@@ -1,6 +1,7 @@
 package com.hitsterbingo.companion
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -213,7 +214,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        gameModeBar.addView(actionButton("Bingo") { showBingo() }, weightParams())
+        gameModeBar.addView(actionButton("Bingo mód") { chooseBingoMode() }, weightParams())
         gameModeBar.addView(actionButton("Idővonal") { showTimeline() }, weightParams())
         toolbar.addView(gameModeBar)
         val controls = LinearLayout(this).apply {
@@ -323,6 +324,30 @@ class MainActivity : Activity() {
         (toolbar.getChildAt(2) as LinearLayout).getChildAt(0).let { (it as Button).text = "▶ Dal indítása" }
         (toolbar.getChildAt(2) as LinearLayout).getChildAt(1).let { (it as Button).text = "Dal felfedése" }
         setStatus("Idővonalas mód · a Bopster szolgáltatja a zenét")
+    }
+
+    private fun chooseBingoMode() {
+        AlertDialog.Builder(this)
+            .setTitle("Bingó játékmód")
+            .setItems(arrayOf("Digitális bingó", "Fizikai bingólap")) { _, which ->
+                val selectedMode = if (which == 1) "physical" else "digital"
+                if (::bingo.isInitialized && bingoReady) {
+                    bingo.evaluateJavascript(
+                        "localStorage.setItem('hitster-play-mode', '$selectedMode'); location.reload();",
+                        null
+                    )
+                    showBingo()
+                    setStatus(if (selectedMode == "physical") {
+                        "Fizikai bingó · a kártyaadatok automatikusan átkerülnek"
+                    } else {
+                        "Digitális bingó · válaszellenőrzés és bingótáblák aktívak"
+                    })
+                } else {
+                    setStatus("A Bingo még töltődik. Próbáld újra pár másodperc múlva.")
+                }
+            }
+            .setNegativeButton("Mégse", null)
+            .show()
     }
 
     private fun showBingo() {
