@@ -37,8 +37,10 @@ new_request = '''                if (bopsterReady) {
                     }
                 } else {'''
 if new_request not in source:
-    if old_request not in source: raise SystemExit("Cannot locate native Bopster reveal request")
-    source = source.replace(old_request, new_request, 1)
+    if old_request in source:
+        source = source.replace(old_request, new_request, 1)
+    elif not ('getSharedPreferences("hitster-bingo", MODE_PRIVATE)' in source and 'showPhysicalBopsterReveal()' in source):
+        raise SystemExit("Cannot locate native Bopster reveal request or validated native physical-mode handler")
 old_track = '''                    setStatus("Host által felfedett kártyaadatok átvéve · válaszok ellenőrizhetők")
                     showBingo()'''
 new_track = '''                    if (physicalRevealInProgress) {
