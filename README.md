@@ -81,3 +81,7 @@ Az alkalmazás automatikusan publikálódik a [GitHub Pages webhelyre](https://f
 - `node test-foolproof.js site`
 - `node test-rules.js site`
 - Android build: `node test-native-flow.js`
+
+## Fizikai bingó mód
+- Az Android APK a fizikai bingó játékmenetét is beágyazva tartalmazza; a módváltás után új APK telepítése szükséges a frissítésekhez.
+- Fizikai módban a játékosok a saját nyomtatott lapjukon jelölnek; az alkalmazás csak a kategóriát, az időzítőt és a Bopster-kártya adatait kezeli.
