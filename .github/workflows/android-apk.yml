@@ -52,6 +52,7 @@ jobs:
           mkdir -p pwa-source/tracker
           cp tracker/index.html pwa-source/tracker/index.html
           python3 android-wrapper/patch-unified-modes.py pwa-source
+          python3 android-wrapper/patch-physical-mode.py pwa-source
           cp -a pwa-source/. android-wrapper/app/src/main/assets/companion/
       - uses: actions/upload-artifact@v4
         with:
@@ -65,7 +66,7 @@ jobs:
         run: |
           node --check android-wrapper/app/src/main/assets/bridge-inject.js
           node --check android-wrapper/app/src/main/assets/companion/bopster-integration.js
-          python3 -m py_compile test-unified-modes.py android-wrapper/patch-unified-modes.py android-wrapper/patch-pwa.py android-wrapper/patch-game.py android-wrapper/patch-bingo-selection.py android-wrapper/patch-foolproof.py android-wrapper/patch-private-answers-v2.py android-wrapper/patch-endtimer-guard.py android-wrapper/patch-native-reveal.py android-wrapper/patch-native-preflight.py android-wrapper/patch-round-safety.py android-wrapper/patch-gameplay-reliability.py android-wrapper/patch-native-track-callback.py
+          python3 -m py_compile test-unified-modes.py android-wrapper/patch-unified-modes.py android-wrapper/patch-physical-mode.py android-wrapper/patch-pwa.py android-wrapper/patch-game.py android-wrapper/patch-bingo-selection.py android-wrapper/patch-foolproof.py android-wrapper/patch-private-answers-v2.py android-wrapper/patch-endtimer-guard.py android-wrapper/patch-native-reveal.py android-wrapper/patch-native-preflight.py android-wrapper/patch-round-safety.py android-wrapper/patch-gameplay-reliability.py android-wrapper/patch-native-track-callback.py
           node --check android-wrapper/app/src/main/assets/companion/app.js
           node test-foolproof.js android-wrapper/app/src/main/assets/companion
           node test-rules.js android-wrapper/app/src/main/assets/companion
