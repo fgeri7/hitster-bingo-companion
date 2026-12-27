@@ -13,7 +13,7 @@ checks = {
     "Android routes recognized songs to the active mode": 'activeGameMode == "timeline"' in activity and "tracker.evaluateJavascript" in activity and "bingo.evaluateJavascript" in activity,
     "Redundant Timeline mode-switch button is removed": "unified-mode-switch" not in tracker,
     "Timeline playback status has no Bingo timer wording": "indul a 25 másodperc" not in (root / "android-wrapper/app/src/main/assets/bridge-inject.js").read_text(encoding="utf-8"),
-    "Timeline playback bypasses Bingo category preflight": 'if (activeGameMode == "timeline") bopster.evaluateJavascript("window.__hbPlayCurrentSong' in activity,
+    "Timeline playback is gated by an active Timeline game, not Bingo category state": 'if (activeGameMode == "timeline") { if (trackerReady) tracker.evaluateJavascript("window.__hbTimelineCanPlay ? window.__hbTimelineCanPlay() : false")' in activity,
     "Timeline Next bypasses Bingo round preflight": 'if (activeGameMode == "timeline") bopster.evaluateJavascript("window.__hbNextSong' in activity,
     "Timeline reveal button routes to Bopster": 'activeGameMode == "timeline"' in activity and "__hbRevealCurrentSong" in activity,
     "Explicit Bopster reveal always transfers metadata": "An explicit reveal is a fresh transfer request" in (root / "android-wrapper/app/src/main/assets/bridge-inject.js").read_text(encoding="utf-8"),
