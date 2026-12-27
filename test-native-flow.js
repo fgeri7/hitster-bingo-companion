@@ -4,9 +4,10 @@ const path = require('node:path');
 const main = fs.readFileSync(path.join(__dirname, 'android-wrapper/app/src/main/java/com/hitsterbingo/companion/MainActivity.kt'), 'utf8');
 const app = fs.readFileSync(path.join(__dirname, 'android-wrapper/app/src/main/assets/companion/app.js'), 'utf8');
 const bridge = fs.readFileSync(path.join(__dirname, 'android-wrapper/app/src/main/assets/bridge-inject.js'), 'utf8');
+const tracker = fs.readFileSync(path.join(__dirname, 'tracker/index.html'), 'utf8');
 
 assert.match(main, /bingo\.evaluateJavascript\("document\.getElementById\('revealBtn'\)\?\.click\(\)", null\)/);
-assert.match(main, /window\.__hbCanStartPlayback \? window\.__hbCanStartPlayback\(\) : true/);
+assert.ok(main.includes("window.__hbTimelineCanPlay"));
 assert.match(main, /window\.__hbCanAdvanceNextTrack \? window\.__hbCanAdvanceNextTrack\(\) : true/);
 const preflightPatch = fs.readFileSync(path.join(__dirname, 'android-wrapper/patch-native-preflight.py'), 'utf8');
 assert.ok(preflightPatch.includes('else if (allowed != "false") setStatus("A Bingo ellenőrzése nem adott választ (" + allowed + "). Próbáld újra a játék képernyőjén.")'));
@@ -61,5 +62,5 @@ console.log('PASS: native Play cannot replay a revealed track; Next requires fin
 
 assert.match(bridge, /nativeRequestAlreadySent/);
 assert.match(main, /window\\.__hbTimelineCanPlay/);
-assert.match(main, /nativeRequestAlreadySent:true/);
-assert.match(tracker, /window\\.__hbTimelineCanPlay = \\(\\) => screen === "game"/);
+assert.ok(main.includes("nativeRequestAlreadySent:true"));
+assert.ok(tracker.includes('window.__hbTimelineCanPlay = () => screen === "game"'));
