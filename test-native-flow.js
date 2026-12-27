@@ -9,6 +9,7 @@ const tracker = fs.readFileSync(path.join(__dirname, 'tracker/index.html'), 'utf
 assert.match(main, /bingo\.evaluateJavascript\("document\.getElementById\('revealBtn'\)\?\.click\(\)", null\)/);
 assert.ok(main.includes("window.__hbTimelineCanPlay"));
 assert.match(main, /window\.__hbCanAdvanceNextTrack \? window\.__hbCanAdvanceNextTrack\(\) : true/);
+assert.ok(main.includes("toolbar.getChildAt(2).visibility = View.VISIBLE"));
 const preflightPatch = fs.readFileSync(path.join(__dirname, 'android-wrapper/patch-native-preflight.py'), 'utf8');
 assert.ok(preflightPatch.includes('else if (allowed != "false") setStatus("A Bingo ellenőrzése nem adott választ (" + allowed + "). Próbáld újra a játék képernyőjén.")'));
 assert.ok(!preflightPatch.includes('else setStatus("Előbb fejezzétek be az aktuális kört a Bingóban.")'));
