@@ -102,7 +102,7 @@
     );
   }
   let playbackAttempt = 0;
-  window.__hbPlayCurrentSong = () => {
+  window.__hbPlayCurrentSong = (options = {}) => {
     const attempt = ++playbackAttempt;
     let confirmed = false;
     let checks = 0;
@@ -132,16 +132,14 @@
     };
     document.addEventListener("playing", onPlaying, true);
     window.addEventListener("message", onPlayerMessage, false);
-    // Register the explicit Play request before checking whether Bopster is
-    // already playing. When switching from Timeline to Bingo, the same song
-    // intentionally keeps playing; the native side still needs this request
-    // token so onPlaybackStarted can start Bingo's 30-second round timer.
-    window.AndroidBingoBridge?.onPlaybackRequested?.();
     const alreadyPlaying = mediaElements().find(el => !el.paused && el.readyState >= 2);
     if (alreadyPlaying) {
       finish();
       return true;
     }
+    // The Android Bingo toolbar may explicitly register this request first,
+    // because it must also support reusing an already-playing Timeline song.
+    if (!options.nativeRequestAlreadySent) window.AndroidBingoBridge?.onPlaybackRequested?.();
     const playButton = findAction([/^play song$/i,/^play$/i,/start playback/i,/start playing/i,/^play now$/i]);
     if (playButton) {
       say("Bopster Play Song vezérlő aktiválása…");
