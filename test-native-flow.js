@@ -10,6 +10,11 @@ assert.match(main, /bingo\.evaluateJavascript\("document\.getElementById\('revea
 assert.ok(main.includes("window.__hbTimelineCanPlay"));
 assert.match(main, /window\.__hbCanAdvanceNextTrack \? window\.__hbCanAdvanceNextTrack\(\) : true/);
 assert.ok(main.includes("toolbar.getChildAt(2).visibility = View.VISIBLE"));
+assert.ok(main.includes("showPhysicalBopsterReveal()"), "physical Bingo must show the real Bopster WebView during reveal");
+assert.ok(main.includes("localStorage.getItem('hitster-play-mode') === 'physical'"), "native reveal must detect physical Bingo mode");
+assert.ok(main.includes("revealHandler.postDelayed(physicalRevealReturn!!, 6600)"), "Bopster must remain visible for the full reveal animation");
+assert.ok(main.includes("if (physicalRevealInProgress) {"), "metadata transfer must not hide Bopster before its animation finishes");
+assert.ok(main.includes("physicalRevealReturn?.let { revealHandler.removeCallbacks(it) }"), "returning to Bingo must cancel the reveal timeout");
 const preflightPatch = fs.readFileSync(path.join(__dirname, 'android-wrapper/patch-native-preflight.py'), 'utf8');
 assert.ok(preflightPatch.includes('else if (allowed != "false") setStatus("A Bingo ellenőrzése nem adott választ (" + allowed + "). Próbáld újra a játék képernyőjén.")'));
 assert.ok(!preflightPatch.includes('else setStatus("Előbb fejezzétek be az aktuális kört a Bingóban.")'));
