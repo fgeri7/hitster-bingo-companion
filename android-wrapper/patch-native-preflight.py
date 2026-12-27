@@ -58,14 +58,18 @@ if len(sys.argv) > 2:
     new_play = 'controls.addView(actionButton("▶ Dal indítása") { if (activeGameMode == "timeline") bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) else if (bingoReady) bingo.evaluateJavascript("window.__hbCanStartPlayback ? window.__hbCanStartPlayback() : true") { allowed -> if (allowed == "true") bopster.evaluateJavascript("window.__hbPlayCurrentSong && window.__hbPlayCurrentSong()", null) else if (allowed != "false") setStatus("A Bingo ellenőrzése nem adott választ (" + allowed + "). Próbáld újra a játék képernyőjén.") } else setStatus("A játék még töltődik. Próbáld újra pár másodperc múlva.") }, weightParams())'
     old_next = 'controls.addView(actionButton("Következő") { bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) }, weightParams())'
     new_next = 'controls.addView(actionButton("Következő") { if (activeGameMode == "timeline") bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) else if (bingoReady) bingo.evaluateJavascript("window.__hbCanAdvanceNextTrack ? window.__hbCanAdvanceNextTrack() : true") { allowed -> if (allowed == "true") bopster.evaluateJavascript("window.__hbNextSong && window.__hbNextSong()", null) else if (allowed != "false") setStatus("A Bingo ellenőrzése nem adott választ (" + allowed + "). Próbáld újra a játék képernyőjén.") } else setStatus("A játék még töltődik. Próbáld újra pár másodperc múlva.") }, weightParams())'
-    if new_play not in source:
-        if old_play not in source:
-            raise SystemExit("Cannot safely locate native play toolbar action")
-        source = source.replace(old_play, new_play, 1)
-    if new_next not in source:
-        if old_next not in source:
-            raise SystemExit("Cannot safely locate native next-track toolbar action")
-        source = source.replace(old_next, new_next, 1)
+    # The Kotlin source may already contain the mode-specific recovery
+    # implementation. Preserve it instead of requiring the older literal.
+    if 'window.__hbCanStartPlayback' not in source:
+        if new_play not in source:
+            if old_play not in source:
+                raise SystemExit("Cannot safely locate native play toolbar action")
+            source = source.replace(old_play, new_play, 1)
+    if 'window.__hbCanAdvanceNextTrack' not in source:
+        if new_next not in source:
+            if old_next not in source:
+                raise SystemExit("Cannot safely locate native next-track toolbar action")
+            source = source.replace(old_next, new_next, 1)
     if new_play not in source or new_next not in source:
         raise SystemExit("Native playback preflight toolbar validation failed")
     main_path.write_text(source, encoding="utf-8")
