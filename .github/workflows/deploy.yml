@@ -38,8 +38,9 @@ jobs:
           python3 android-wrapper/patch-gameplay-reliability.py site
           python3 android-wrapper/patch-native-track-callback.py site
           python3 android-wrapper/patch-physical-mode.py site
-      - name: Validate app
+      - name: Validate generated files
         run: |
+          set -euxo pipefail
           test -s site/index.html
           test -s site/app.js
           test -s site/tracker/index.html
@@ -51,10 +52,14 @@ jobs:
           node --check site/app.js
           node --check site/bopster-integration.js
           node --check site/sw.js
-          python3 test-unified-modes.py
-          node test-foolproof.js site
-          node test-rules.js site
-          node -e "JSON.parse(require('fs').readFileSync('site/manifest.webmanifest','utf8'))"
+      - name: Validate Timeline integration
+        run: python3 -u test-unified-modes.py
+      - name: Validate gameplay regression tests
+        run: node test-foolproof.js site
+      - name: Validate rules regression tests
+        run: node test-rules.js site
+      - name: Validate manifest
+        run: node -e "JSON.parse(require('fs').readFileSync('site/manifest.webmanifest','utf8'))"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
