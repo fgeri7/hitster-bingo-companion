@@ -14,7 +14,7 @@ repl='players=physicalMode?["Fizikai bingó"]:[...$("playerInputs").querySelecto
 if repl not in a:
     if needle not in a: raise SystemExit('Cannot locate startGame player setup')
     a=a.replace(needle,repl,1)
-a=a.replace('round=0;newBoards();boardHTML();$("categoryName")','round=0;if(physicalMode){boards=[];$("boards").innerHTML=""}else{newBoards();boardHTML()}$("categoryName")',1)
+a=a.replace('round=0;newBoards();boardHTML();$("categoryName")','round=0;if(physicalMode){boards=[];$("boards").innerHTML=""}else{newBoards();boardHTML()}$("categoryGroup").textContent=mode==="A"?"A · KEZDŐ":"B · HALADÓ";$("categoryName")',1)
 old='timeLeft=duration;$("answerPanel").hidden=false;$("revealPanel").hidden=true;$("resultPanel").hidden=true;$("startTimerBtn").disabled=true;$("answerList").innerHTML="";renderAnswerList();$("revealBtn").disabled=false;'
 new='timeLeft=duration;$("answerPanel").hidden=physicalMode;$("revealPanel").hidden=true;$("resultPanel").hidden=true;$("startTimerBtn").disabled=true;if(!physicalMode){$("answerList").innerHTML="";renderAnswerList()}$("revealBtn").disabled=false;'
 if new not in a:
