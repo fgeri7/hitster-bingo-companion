@@ -56,7 +56,7 @@ h=h.replace('</style>','html.physical-bingo-mode #playerCount,html.physical-bing
 old='document.getElementById("unified-choose-bingo").addEventListener("click",close);'
 new='''document.getElementById("unified-choose-bingo").addEventListener("click",()=>{
   const panel=selector.querySelector(".panel");panel.innerHTML='<h1>HITSTER BINGO</h1><p>Hogyan szeretnétek vezetni a bingót?</p><div class="choices"><button type="button" id="hb-digital">Digitális bingó<span>Az alkalmazás kezeli a bingótáblákat</span></button><button type="button" id="hb-physical">Fizikai bingólap<span>A saját, nyomtatott lapotokon jelöltök</span></button></div>';
-  const choose=mode=>{localStorage.setItem("hitster-play-mode",mode);if(window.AndroidBingoBridge&&typeof window.AndroidBingoBridge.setPlayMode==="function")window.AndroidBingoBridge.setPlayMode(mode);location.reload();};
+  const choose=mode=>{localStorage.setItem("hitster-play-mode",mode);localStorage.setItem("hb-bingo-mode-selected","1");if(window.AndroidBingoBridge&&typeof window.AndroidBingoBridge.setPlayMode==="function")window.AndroidBingoBridge.setPlayMode(mode);location.reload();};
   panel.querySelector("#hb-digital").addEventListener("click",()=>choose("digital"));
   panel.querySelector("#hb-physical").addEventListener("click",()=>choose("physical"));
  });'''
