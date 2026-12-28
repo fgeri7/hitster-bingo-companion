@@ -39,7 +39,7 @@ if "unified-hitster-mode-selector" not in html:
  document.getElementById("unified-hitster-mode-button").addEventListener("click",open);
  document.getElementById("unified-choose-bingo").addEventListener("click",close);
  document.getElementById("unified-choose-timeline").addEventListener("click",()=>{location.href="./tracker/";});
- if(new URLSearchParams(location.search).get("chooseMode")==="1") open(); else open();
+ if(localStorage.getItem("hb-bingo-mode-selected")==="1") close(); else open();
 })();
 </script>
 """
