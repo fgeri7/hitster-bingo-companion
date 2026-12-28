@@ -56,6 +56,12 @@ class MainActivity : Activity() {
             return getSharedPreferences("hitster-bingo", MODE_PRIVATE)
                 .getString("play_mode", "digital") ?: "digital"
         }
+        @JavascriptInterface fun setPlayMode(mode: String) {
+            if (mode == "physical" || mode == "digital") {
+                getSharedPreferences("hitster-bingo", MODE_PRIVATE)
+                    .edit().putString("play_mode", mode).apply()
+            }
+        }
         @JavascriptInterface fun requestBopsterReveal() {
             runOnUiThread {
                 if (bopsterReady) {
@@ -217,7 +223,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        gameModeBar.addView(actionButton("Bingo mód") { chooseBingoMode() }, weightParams())
+        gameModeBar.addView(actionButton("Bingó") { showBingo() }, weightParams())
         gameModeBar.addView(actionButton("Idővonal") { showTimeline() }, weightParams())
         toolbar.addView(gameModeBar)
         val controls = LinearLayout(this).apply {
@@ -238,8 +244,8 @@ class MainActivity : Activity() {
         }
 
         // The game UI is served from GitHub Pages so fixes can ship without reinstalling the APK.
-        bingo.loadUrl("https://appassets.androidplatform.net/assets/companion/index.html?embed=1&native=1")
-        tracker.loadUrl("https://appassets.androidplatform.net/assets/companion/tracker/index.html")
+        bingo.loadUrl("file:///android_asset/companion/index.html?embed=1&native=1")
+        tracker.loadUrl("file:///android_asset/companion/tracker/index.html")
         bopster.loadUrl("https://bopster.app/en/live")
 
     }
@@ -389,7 +395,7 @@ class MainActivity : Activity() {
         settings.mediaPlaybackRequiresUserGesture = false
         settings.javaScriptCanOpenWindowsAutomatically = false
         settings.setSupportMultipleWindows(false)
-        settings.allowFileAccess = false
+        settings.allowFileAccess = isLocal
         settings.allowContentAccess = false
         settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
         android.webkit.CookieManager.getInstance().setAcceptCookie(true)
@@ -415,13 +421,13 @@ class MainActivity : Activity() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
                 if (isLocal) assetLoader.shouldInterceptRequest(request.url) else null
             override fun onPageFinished(view: WebView, url: String) {
-                if (isLocal && url.startsWith("https://appassets.androidplatform.net/assets/companion/tracker/index.html")) {
+                if (isLocal && url.startsWith("file:///android_asset/companion/tracker/index.html")) {
                     trackerReady = true
                     if (pendingSongJson.isNotBlank() && activeGameMode == "timeline") {
                         tracker.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($pendingSongJson)", null)
                         pendingSongJson = ""
                     }
-                } else if (isLocal && url.startsWith("https://appassets.androidplatform.net/assets/companion/index.html")) {
+                } else if (isLocal && url.startsWith("file:///android_asset/companion/index.html")) {
                     bingoReady = true
                     if (playbackStartPending) startPendingPlaybackIfReady()
                     if (pendingSongJson.isNotBlank() && activeGameMode == "bingo") {
