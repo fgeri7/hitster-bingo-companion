@@ -238,7 +238,7 @@ class MainActivity : Activity() {
         }
 
         // The game UI is served from GitHub Pages so fixes can ship without reinstalling the APK.
-        bingo.loadUrl("https://fgeri7.github.io/hitster-bingo-companion/?embed=1&native=1")
+        bingo.loadUrl("https://appassets.androidplatform.net/assets/companion/index.html?embed=1&native=1")
         tracker.loadUrl("https://appassets.androidplatform.net/assets/companion/tracker/index.html")
         bopster.loadUrl("https://bopster.app/en/live")
 
@@ -421,7 +421,7 @@ class MainActivity : Activity() {
                         tracker.evaluateJavascript("window.__hbApplyNativeSong && window.__hbApplyNativeSong($pendingSongJson)", null)
                         pendingSongJson = ""
                     }
-                } else if (isLocal && url.startsWith("https://fgeri7.github.io/hitster-bingo-companion/")) {
+                } else if (isLocal && url.startsWith("https://appassets.androidplatform.net/assets/companion/index.html")) {
                     bingoReady = true
                     if (playbackStartPending) startPendingPlaybackIfReady()
                     if (pendingSongJson.isNotBlank() && activeGameMode == "bingo") {
