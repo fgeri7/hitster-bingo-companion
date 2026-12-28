@@ -6,6 +6,7 @@ tracker = (root / "tracker" / "index.html").read_text(encoding="utf-8")
 activity = (root / "android-wrapper/app/src/main/java/com/hitsterbingo/companion/MainActivity.kt").read_text(encoding="utf-8")
 deploy = (root / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
 patch = (root / "android-wrapper/patch-unified-modes.py").read_text(encoding="utf-8")
+physical_patch = (root / "android-wrapper/patch-physical-mode.py").read_text(encoding="utf-8")
 
 checks = {
     "Timeline receives native Bopster metadata": "window.__hbApplyNativeSong" in tracker and "nativeSongRef.current" in tracker,
@@ -24,6 +25,7 @@ checks = {
     "Bopster remains hidden, not destroyed, while Timeline is visible": "bopster.visibility = View.INVISIBLE" in activity and "tracker.visibility = View.VISIBLE" in activity,
     "PWA deploy publishes Timeline and selector": "cp tracker/index.html site/tracker/index.html" in deploy and "patch-unified-modes.py" in deploy,
     "Selector patch creates both modes": "unified-choose-bingo" in patch and "unified-choose-timeline" in patch,
+    "Selector stays closed after Bingo mode is selected": 'localStorage.getItem("hb-bingo-mode-selected")==="1") close();' in patch and 'localStorage.setItem("hb-bingo-mode-selected","1")' in physical_patch,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
